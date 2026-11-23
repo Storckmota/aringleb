@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+worker/public/
+.dev.vars
+e2e/.artifacts/

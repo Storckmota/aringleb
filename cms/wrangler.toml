@@ -1,0 +1,35 @@
+# Aringleb CMS — Cloudflare Worker configuration.
+# Everything here runs on Cloudflare's free plan (see cms/README.md, "Costs").
+
+name = "aringleb-cms"
+main = "worker/src/index.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Editor app (/admin) and the page templates it renders drafts into (/site),
+# built by `npm run build` (scripts/build-editor.mjs) into worker/public.
+[assets]
+directory = "worker/public"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/", "/api/*", "/media/*", "/admin"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aringleb-cms"
+# Replace with the id printed by: npx wrangler d1 create aringleb-cms
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "worker/migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "aringleb-cms-media"
+
+[vars]
+# The public website. Used to confirm a publication is live.
+SITE_URL = "https://aringleb.com/"
+
+# Secrets (never in this file):
+#   npx wrangler secret put DEPLOY_HOOK_URL   ← Netlify build hook for aringleb.com
+
+# Local development reads extra variables from .dev.vars (not committed).

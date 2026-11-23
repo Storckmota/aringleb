@@ -1,0 +1,23 @@
+{
+  "name": "aringleb-cms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Visual CMS for aringleb.com: Cloudflare Worker (API + editor), D1 (content, history, users), R2 (media).",
+  "scripts": {
+    "build": "node scripts/build-editor.mjs",
+    "dev": "node scripts/build-editor.mjs && wrangler dev --local --port 8787",
+    "db:migrate:local": "wrangler d1 migrations apply aringleb-cms --local",
+    "db:migrate:remote": "wrangler d1 migrations apply aringleb-cms --remote",
+    "seed:local": "node scripts/seed.mjs --local",
+    "seed:remote": "node scripts/seed.mjs --remote",
+    "user": "node scripts/user.mjs",
+    "deploy": "node scripts/build-editor.mjs && wrangler deploy",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.61.1",
+    "wrangler": "4.166.0"
+  }
+}

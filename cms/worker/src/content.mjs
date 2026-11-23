@@ -1,0 +1,252 @@
+/* Drafts, history, publishing.
+
+   Drafts: one row per document. Saving requires the revision the editor
+   started from; a mismatch (another tab or person saved in between) is a
+   409 and nothing is overwritten.
+   History: a snapshot is kept when a document is first changed after a
+   pause (10 min) or by another person, on every restore, and on publish —
+   enough to go back without filling the database with keystrokes.
+   Publishing: all drafts are validated strictly, frozen into an immutable
+   release, and the website rebuild is requested once. */
+
+import {HttpError, json, readJson, now, audit} from './http.mjs';
+import {requireSession} from './auth.mjs';
+import {validateDoc} from '../../shared/validate.mjs';
+import {DOC_IDS} from '../../shared/schema.mjs';
+import {trackingWarnings} from '../../shared/tracking.mjs';
+import {refStatements, revisionRef, pruneRefStatement} from './media.mjs';
+
+const SNAPSHOT_GAP_MS = 10 * 60 * 1000;
+const KEEP_REVISIONS = 200;
+const PUBLISH_COOLDOWN_MS = 60 * 1000;
+
+function assertDocId(id) {
+  if (!DOC_IDS.includes(id)) throw new HttpError(404, 'Unknown page.');
+}
+
+async function loadDocs(env) {
+  const {results} = await env.DB.prepare('SELECT id, data, rev, updated_at, updated_by FROM documents').all();
+  return Object.fromEntries(results.map(r => [r.id, {data: JSON.parse(r.data), rev: r.rev, updatedAt: r.updated_at, updatedBy: r.updated_by}]));
+}
+
+async function latestRelease(env) {
+  const row = await env.DB.prepare('SELECT id, data, revs, note, created_at, created_by, deploy_status, deploy_detail FROM releases ORDER BY id DESC LIMIT 1').first();
+  return row ? {...row, data: JSON.parse(row.data), revs: JSON.parse(row.revs)} : null;
+}
+
+export async function listDocs(request, env) {
+  await requireSession(request, env);
+  const docs = await loadDocs(env);
+  const release = await latestRelease(env);
+  const changed = DOC_IDS.filter(id => docs[id] && release && release.revs[id] !== docs[id].rev);
+  return json({
+    docs,
+    release: release && {id: release.id, createdAt: release.created_at, note: release.note, deployStatus: release.deploy_status},
+    changed,
+  });
+}
+
+export async function saveDoc(request, env, id) {
+  assertDocId(id);
+  const session = await requireSession(request, env);
+  const body = await readJson(request);
+  if (!Number.isInteger(body.rev)) throw new HttpError(400, 'Missing revision.');
+  const {value, errors} = validateDoc(id, body.data, {mode: 'draft'});
+  // Draft-mode errors are shape/size problems; the cleaned value is safe to
+  // store, but the editor should know what was changed or refused.
+  const current = await env.DB.prepare('SELECT data, rev, updated_at, updated_by FROM documents WHERE id = ?').bind(id).first();
+  if (!current) throw new HttpError(404, 'Unknown page.');
+  if (current.rev !== body.rev) {
+    throw new HttpError(409, 'This page was changed in another window or by someone else. Reload to see the latest version.', {conflict: true, rev: current.rev});
+  }
+  const data = JSON.stringify(value);
+  if (data === current.data) return json({rev: current.rev, errors, unchanged: true});
+  const t = now();
+  const statements = [];
+  const quietFor = Date.now() - Date.parse(current.updated_at);
+  if (quietFor > SNAPSHOT_GAP_MS || current.updated_by !== session.user.id) {
+    statements.push(env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(id, current.rev, current.data, current.updated_at, current.updated_by, 'save'));
+    statements.push(...refStatements(env, revisionRef(id, current.rev), JSON.parse(current.data)));
+  }
+  // The rev check in WHERE makes the write itself conditional, so two saves
+  // racing past the check above cannot both succeed.
+  const updateAt = statements.length;
+  statements.push(env.DB.prepare('UPDATE documents SET data = ?, rev = rev + 1, updated_at = ?, updated_by = ? WHERE id = ? AND rev = ?')
+    .bind(data, t, session.user.id, id, body.rev));
+  // If the guarded update matches nothing (a conflict, reported below), the
+  // index may list a file as used until the next save: the safe direction,
+  // it can only block a deletion, never allow a wrong one.
+  statements.push(...refStatements(env, `draft:${id}`, value));
+  const results = await env.DB.batch(statements);
+  if (!results[updateAt].meta.changes) throw new HttpError(409, 'This page was changed in another window. Reload to see the latest version.', {conflict: true});
+  await prune(env, id);
+  const extra = id === 'tracking' ? {warnings: trackingWarnings(value)} : {};
+  return json({rev: body.rev + 1, errors, updatedAt: t, ...extra});
+}
+
+async function prune(env, id) {
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM revisions WHERE doc_id = ? AND kind != 'publish' AND id NOT IN (
+      SELECT id FROM revisions WHERE doc_id = ? ORDER BY id DESC LIMIT ?)`).bind(id, id, KEEP_REVISIONS),
+    pruneRefStatement(env, id),
+  ]);
+}
+
+export async function listRevisions(request, env, id) {
+  assertDocId(id);
+  await requireSession(request, env);
+  const {results} = await env.DB.prepare(`SELECT r.id, r.rev, r.created_at, r.kind, u.name AS by
+    FROM revisions r LEFT JOIN users u ON u.id = r.created_by WHERE r.doc_id = ? ORDER BY r.id DESC LIMIT 100`).bind(id).all();
+  return json({revisions: results});
+}
+
+export async function getRevision(request, env, id, revId) {
+  assertDocId(id);
+  await requireSession(request, env);
+  const row = await env.DB.prepare('SELECT id, rev, data, created_at, kind FROM revisions WHERE doc_id = ? AND id = ?').bind(id, revId).first();
+  if (!row) throw new HttpError(404, 'That version no longer exists.');
+  return json({...row, data: JSON.parse(row.data)});
+}
+
+/* Put an earlier version back into the draft. The current draft is kept in
+   history first, so a restore can itself be undone. Nothing is published. */
+async function restoreInto(env, session, id, data, label) {
+  const {value} = validateDoc(id, data, {mode: 'draft'});
+  const current = await env.DB.prepare('SELECT data, rev, updated_at, updated_by FROM documents WHERE id = ?').bind(id).first();
+  const t = now();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(id, current.rev, current.data, t, session.user.id, 'restore'),
+    ...refStatements(env, revisionRef(id, current.rev), JSON.parse(current.data)),
+    env.DB.prepare('UPDATE documents SET data = ?, rev = rev + 1, updated_at = ?, updated_by = ? WHERE id = ?')
+      .bind(JSON.stringify(value), t, session.user.id, id),
+    ...refStatements(env, `draft:${id}`, value),
+  ]);
+  await audit(env, session.user.id, 'restore', `${id} from ${label}`);
+}
+
+export async function restoreRevision(request, env, id, revId) {
+  assertDocId(id);
+  const session = await requireSession(request, env);
+  const row = await env.DB.prepare('SELECT data FROM revisions WHERE doc_id = ? AND id = ?').bind(id, revId).first();
+  if (!row) throw new HttpError(404, 'That version no longer exists.');
+  await restoreInto(env, session, id, JSON.parse(row.data), `revision ${revId}`);
+  return json({ok: true});
+}
+
+export async function listReleases(request, env) {
+  await requireSession(request, env);
+  const {results} = await env.DB.prepare(`SELECT r.id, r.note, r.created_at, r.deploy_status, r.deploy_detail, u.name AS by
+    FROM releases r LEFT JOIN users u ON u.id = r.created_by ORDER BY r.id DESC LIMIT 100`).all();
+  return json({releases: results});
+}
+
+export async function restoreRelease(request, env, releaseId) {
+  const session = await requireSession(request, env);
+  const row = await env.DB.prepare('SELECT data FROM releases WHERE id = ?').bind(releaseId).first();
+  if (!row) throw new HttpError(404, 'That publication no longer exists.');
+  const data = JSON.parse(row.data);
+  const body = await readJson(request, 4096).catch(() => ({}));
+  const ids = Array.isArray(body.docs) && body.docs.length ? body.docs.filter(d => DOC_IDS.includes(d)) : DOC_IDS;
+  for (const id of ids) if (data[id]) await restoreInto(env, session, id, data[id], `release ${releaseId}`);
+  return json({ok: true, restored: ids});
+}
+
+export async function publish(request, env) {
+  const session = await requireSession(request, env);
+  const body = await readJson(request, 8192).catch(() => ({}));
+  const note = typeof body.note === 'string' ? body.note.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200) : '';
+
+  const last = await latestRelease(env);
+  if (last && Date.now() - Date.parse(last.created_at) < PUBLISH_COOLDOWN_MS && last.deploy_status === 'requested') {
+    throw new HttpError(429, 'The website is already being updated. Please wait a minute before publishing again.');
+  }
+  const docs = await loadDocs(env);
+  const problems = [];
+  const snapshot = {};
+  const revs = {};
+  for (const id of DOC_IDS) {
+    if (!docs[id]) { problems.push({doc: id, path: '', message: 'This page has no content yet.'}); continue; }
+    const {value, errors} = validateDoc(id, docs[id].data, {mode: 'publish'});
+    for (const e of errors) problems.push({doc: id, ...e});
+    snapshot[id] = value;
+    revs[id] = docs[id].rev;
+  }
+  if (problems.length) throw new HttpError(422, 'Some fields need attention before the site can be published.', {problems});
+  if (last && JSON.stringify(last.revs) === JSON.stringify(revs)) throw new HttpError(409, 'There are no new changes to publish.');
+
+  const t = now();
+  const inserted = await env.DB.prepare('INSERT INTO releases (data, revs, note, created_at, created_by, deploy_status) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(JSON.stringify(snapshot), JSON.stringify(revs), note || null, t, session.user.id, 'requested').first();
+  const releaseId = inserted.id;
+  await env.DB.batch([
+    ...DOC_IDS.flatMap(id => [
+      env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(id, revs[id], JSON.stringify(snapshot[id]), t, session.user.id, 'publish'),
+      ...refStatements(env, revisionRef(id, revs[id]), snapshot[id]),
+    ]),
+    ...refStatements(env, `release:${releaseId}`, snapshot),
+  ]);
+
+  const deploy = await triggerDeploy(env, releaseId);
+  await env.DB.prepare('UPDATE releases SET deploy_status = ?, deploy_detail = ? WHERE id = ?').bind(deploy.status, deploy.detail, releaseId).run();
+  await audit(env, session.user.id, 'publish', `release ${releaseId}: ${deploy.status}`);
+  return json({release: {id: releaseId, createdAt: t, note, deployStatus: deploy.status, deployDetail: deploy.detail}});
+}
+
+/* Ask Netlify to rebuild. Only a Netlify build hook URL is accepted, so a
+   misconfigured secret cannot turn this into a request to anywhere else. */
+export async function triggerDeploy(env, releaseId) {
+  const hook = env.DEPLOY_HOOK_URL;
+  if (!hook) return {status: 'skipped', detail: 'No deploy hook is configured. The content is saved and published in the CMS; the website will show it at its next build.'};
+  let url;
+  try {
+    url = new URL(hook);
+  } catch {
+    return {status: 'failed', detail: 'The deploy hook setting is not a valid address.'};
+  }
+  const allowed = url.protocol === 'https:' && url.hostname === 'api.netlify.com' && /^\/build_hooks\/[A-Za-z0-9]+$/.test(url.pathname);
+  const localTest = env.ALLOW_TEST_DEPLOY_HOOK === 'true' && ['127.0.0.1', 'localhost'].includes(url.hostname);
+  if (!allowed && !localTest) return {status: 'failed', detail: 'The deploy hook must be a Netlify build hook (https://api.netlify.com/build_hooks/…).'};
+  url.searchParams.set('trigger_title', `CMS release ${releaseId}`);
+  try {
+    const res = await fetch(url, {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(15000)});
+    if (!res.ok) return {status: 'failed', detail: `Netlify answered ${res.status}. The content is safe; try publishing again in a minute.`};
+    return {status: 'requested', detail: 'Netlify is rebuilding the website.'};
+  } catch {
+    return {status: 'failed', detail: 'Netlify could not be reached. The content is safe; try publishing again in a minute.'};
+  }
+}
+
+/* Is the newest release live yet? Each build writes its release id into a
+   <meta name="cms-release"> tag, which is read back from the public site. */
+export async function publishStatus(request, env) {
+  await requireSession(request, env);
+  const last = await latestRelease(env);
+  let live = null;
+  if (env.SITE_URL) {
+    try {
+      const res = await fetch(env.SITE_URL, {headers: {'Cache-Control': 'no-cache'}, redirect: 'follow', signal: AbortSignal.timeout(8000), cf: {cacheTtl: 0}});
+      const html = (await res.text()).slice(0, 200000);
+      const m = /<meta[^>]+name="cms-release"[^>]+content="([^"]+)"/.exec(html) || /<meta[^>]+content="([^"]+)"[^>]+name="cms-release"/.exec(html);
+      live = m ? m[1] : null;
+    } catch { live = null; }
+  }
+  const month = new Date().toISOString().slice(0, 7);
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM releases WHERE deploy_status = 'requested' AND substr(created_at, 1, 7) = ?").bind(month).first();
+  return json({
+    release: last && {id: last.id, createdAt: last.created_at, deployStatus: last.deploy_status, deployDetail: last.deploy_detail},
+    liveRelease: live,
+    isLive: Boolean(last && live && String(last.id) === live),
+    publishesThisMonth: count?.n ?? 0,
+  });
+}
+
+/* Read by the website build. Published content is public by definition;
+   drafts never leave the CMS. */
+export async function publicRelease(request, env) {
+  const last = await latestRelease(env);
+  if (!last) throw new HttpError(404, 'Nothing has been published yet.');
+  return json({release: {id: last.id, createdAt: last.created_at}, docs: last.data}, 200, {'Cache-Control': 'no-store'});
+}

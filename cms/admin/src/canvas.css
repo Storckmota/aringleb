@@ -1,0 +1,77 @@
+/* Injected into the page while it is being edited. Nothing here changes the
+   layout: outlines are drawn with outline/box-shadow, never borders. */
+template, [data-cms-hidden] { display: none !important; }
+
+html[data-cms-editing="edit"] [data-cms]:not([data-cms^="$"]),
+html[data-cms-editing="edit"] [data-cms-img] {
+  cursor: text;
+}
+html[data-cms-editing="edit"] [data-cms-img] { cursor: pointer; }
+
+html[data-cms-editing="edit"] .cms-hover {
+  outline: calc(2px / var(--cms-scale, 1)) dashed rgba(11, 74, 50, .55) !important;
+  outline-offset: 3px;
+}
+html[data-cms-editing="edit"] [data-cms-item].cms-hover {
+  outline: 1px dashed rgba(11, 74, 50, .4) !important;
+  outline-offset: 6px;
+}
+html[data-cms-editing="edit"] .cms-selected {
+  outline: 2px solid #0b4a32 !important;
+  outline-offset: 4px;
+}
+html[data-cms-editing="edit"] img.cms-hover,
+html[data-cms-editing="edit"] img.cms-selected {
+  outline-offset: -3px;
+  filter: brightness(.94);
+}
+.cms-editing {
+  outline: 2px solid #0b4a32 !important;
+  outline-offset: 4px;
+  background: rgba(236, 238, 235, .35);
+  caret-color: #0b4a32;
+  cursor: text !important;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+.cms-editing.cms-over { outline-color: #b3261e !important; }
+.cms-editing:empty::before { content: 'Type here'; opacity: .45; }
+.cms-flash { animation: cms-flash 1.4s ease-out; }
+@keyframes cms-flash {
+  0%, 30% { outline: 3px solid #c9a227; outline-offset: 4px; }
+  100% { outline: 3px solid transparent; outline-offset: 10px; }
+}
+
+/* Item toolbar. Fixed to the viewport of the page, positioned by script. */
+.cms-toolbar {
+  position: fixed;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #10291f;
+  color: #f5f6f3;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  font: 600 calc(12px / var(--cms-scale, 1))/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cms-tb-label { padding: 0 8px 0 6px; opacity: .8; white-space: nowrap; }
+.cms-tb-btn {
+  min-width: calc(30px / var(--cms-scale, 1));
+  height: calc(28px / var(--cms-scale, 1));
+  padding: 0 calc(8px / var(--cms-scale, 1));
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: calc(14px / var(--cms-scale, 1));
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cms-tb-btn:hover, .cms-tb-btn:focus-visible { background: rgba(255, 255, 255, .16); outline: none; }
+.cms-tb-btn:disabled { opacity: .35; cursor: not-allowed; }
+html[data-cms-editing="preview"] .cms-ui { display: none !important; }
