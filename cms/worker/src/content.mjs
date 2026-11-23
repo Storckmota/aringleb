@@ -211,10 +211,14 @@ export async function triggerDeploy(env, releaseId) {
   if (!allowed && !localTest) return {status: 'failed', detail: 'The deploy hook must be a Netlify build hook (https://api.netlify.com/build_hooks/…).'};
   url.searchParams.set('trigger_title', `CMS release ${releaseId}`);
   try {
-    const res = await fetch(url, {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(15000)});
+    // Workers' fetch supports only "follow" and "manual" redirects ("error"
+    // throws before anything is sent). "manual" + the status check below
+    // refuses a redirect, so the hook can never be bounced elsewhere.
+    const res = await fetch(url, {method: 'POST', body: '{}', headers: {'Content-Type': 'application/json'}, redirect: 'manual', signal: AbortSignal.timeout(15000)});
     if (!res.ok) return {status: 'failed', detail: `Netlify answered ${res.status}. The content is safe; try publishing again in a minute.`};
     return {status: 'requested', detail: 'Netlify is rebuilding the website.'};
-  } catch {
+  } catch (err) {
+    console.error('Deploy hook request failed:', err?.name, err?.message);
     return {status: 'failed', detail: 'Netlify could not be reached. The content is safe; try publishing again in a minute.'};
   }
 }

@@ -75,9 +75,16 @@ export function renderPage(html, pageId, docs, {release = null, origin = SITE_OR
     cfg.setAttribute('id', 'cms-tracking');
     cfg.textContent = escapeJsonForScript(JSON.stringify(trackingConfig(docs.tracking)));
     head.appendChild(cfg);
+    // A plain deferred script from public/, not a module: Vite then leaves it
+    // out of the site bundles, so the approved JavaScript is unchanged and
+    // shares no scope with the consent code.
+    const css = document.createElement('link');
+    css.setAttribute('rel', 'stylesheet');
+    css.setAttribute('href', '/css/consent.css');
+    head.appendChild(css);
     const js = document.createElement('script');
-    js.setAttribute('type', 'module');
     js.setAttribute('src', '/js/consent.js');
+    js.setAttribute('defer', '');
     head.appendChild(js);
   }
   if (release?.id != null) {

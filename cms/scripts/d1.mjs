@@ -1,6 +1,6 @@
 /* Run SQL against the CMS database through wrangler (local or remote). */
 import {spawnSync} from 'node:child_process';
-import {writeFileSync, mkdtempSync, rmSync} from 'node:fs';
+import {writeFileSync, appendFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,6 +16,12 @@ export function target(argv = process.argv) {
 }
 
 export function runSql(sql, where, {json = false, persistTo} = {}) {
+  // Batch mode (used by the test runner): collect the SQL in a file and
+  // apply it later in one wrangler call, which is the slow part locally.
+  if (process.env.CMS_SQL_OUT) {
+    appendFileSync(process.env.CMS_SQL_OUT, `${sql}\n`);
+    return '';
+  }
   const dir = mkdtempSync(join(tmpdir(), 'aringleb-cms-'));
   const file = join(dir, 'q.sql');
   writeFileSync(file, sql);

@@ -32,7 +32,10 @@ test('publish: one rebuild is requested and the editor confirms the site is live
   const dlg = page.locator('dialog.dlg');
   await dlg.getByLabel('What changed? (optional, shown in History)').fill('End-to-end test publication');
   await dlg.getByRole('button', {name: 'Publish now'}).click();
-  await page.locator('dialog.dlg h2', {hasText: 'Publishing'}).waitFor({timeout: 60000});
+  // Either the progress dialog, or the message the client would read.
+  await page.locator('dialog.dlg h2', {hasText: 'Publishing'}).or(page.locator('dialog.dlg .problems .form-msg')).first().waitFor({timeout: 60000});
+  const refused = await page.locator('dialog.dlg .problems').count() ? await page.locator('dialog.dlg .problems').first().innerText() : '';
+  assert.equal(refused.trim(), '', `publishing was refused: ${refused}`);
   await shot(page, 'pub-01-publishing');
   await page.locator('dialog.dlg h2', {hasText: /^Published$/}).waitFor({timeout: 900000});
   await lastBuild();

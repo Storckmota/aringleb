@@ -39,13 +39,13 @@ test('the editor is protected: no session, no content; the panel carries a stric
   assert.equal(await page.locator('.sidenav').count(), 0);
 });
 
-test('Fernanda opens her invite link and creates a passkey; she is signed in', async () => {
+test('a new editor opens the invite link and creates a passkey; they are signed in', async () => {
   const token = await readInvite('editor@example.test');
   await page.goto(`${PANEL}/admin/#/invite/${token}`);
   await shot(page, 'ed-00-invite');
   await page.getByRole('button', {name: 'Create my passkey'}).click();
   await page.locator('.sidenav').waitFor({timeout: 30000});
-  assert.match(await page.locator('.nav-foot').textContent(), /Fernanda/);
+  assert.match(await page.locator('.nav-foot').textContent(), /Test Editor/);
   assert.equal(await auth.save(), 1, 'one passkey stored on the device');
   const cookies = await context.cookies(PANEL);
   const session = cookies.find(c => c.name === '__Host-aringleb_cms');
@@ -58,6 +58,7 @@ test('signing out and back in with the passkey', async () => {
   await page.getByRole('button', {name: 'Sign out'}).click();
   await page.getByRole('button', {name: 'Sign in', exact: true}).click();
   await page.locator('.sidenav').waitFor({timeout: 30000});
+  await auth.save(); // the signature counter moved on
 });
 
 test('edit the Home headline in place; it autosaves', async () => {

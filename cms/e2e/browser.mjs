@@ -9,7 +9,7 @@ import {PANEL} from './netlify-local.mjs';
 
 export const ARTIFACTS = resolve(import.meta.dirname, '.artifacts');
 mkdirSync(ARTIFACTS, {recursive: true});
-const CRED_FILE = resolve(ARTIFACTS, 'passkey-fernanda.json');
+const CRED_FILE = resolve(ARTIFACTS, 'passkey-test-editor.json');
 
 function findChromium() {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
@@ -36,7 +36,12 @@ export async function trackedPage(context) {
   const keep = (kind, text) => page.problems.push(`${kind}: ${text}`);
   page.on('console', m => { if (m.type() === 'error') keep('console', m.text()); });
   page.on('pageerror', e => keep('pageerror', e.message));
-  page.on('requestfailed', r => { if (!/\/api\/publish\/status|favicon|googletagmanager|facebook|\.mp4/.test(r.url())) keep('requestfailed', `${r.url()} ${r.failure()?.errorText}`); });
+  // ERR_ABORTED is a cancellation (the editor re-rendered the page while an
+  // image was still loading), not a failure; every other error is kept.
+  page.on('requestfailed', r => {
+    if (/\/api\/publish\/status|favicon|googletagmanager|facebook|\.mp4/.test(r.url()) || r.failure()?.errorText === 'net::ERR_ABORTED') return;
+    keep('requestfailed', `${r.url()} ${r.failure()?.errorText}`);
+  });
   return page;
 }
 
@@ -62,11 +67,16 @@ export async function virtualAuthenticator(page) {
   };
 }
 
+/* Every sign-in advances the passkey's signature counter, and the server
+   refuses a counter that goes backwards (a cloned key). Like a real device,
+   the stored copy is updated after each use. */
 export async function signIn(page) {
-  await virtualAuthenticator(page);
+  const auth = await virtualAuthenticator(page);
   await page.goto(`${PANEL}/admin/`);
   await page.getByRole('button', {name: 'Sign in', exact: true}).click();
   await page.locator('.sidenav').waitFor({timeout: 30000});
+  await auth.save();
+  return auth;
 }
 
 export const canvasFrame = page => page.frameLocator('iframe.canvas');

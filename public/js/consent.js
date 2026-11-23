@@ -13,9 +13,14 @@
    - Decline → nothing loads. A browser sending Global Privacy Control is
      treated as having declined until the visitor accepts explicitly.
    - "Cookie settings" in the footer reopens the banner. Withdrawing consent
-     reloads the page so tags already running stop. */
+     reloads the page so tags already running stop.
 
-import '../css/consent.css';
+   Served as-is (public/js), outside the site's bundles: the approved site
+   JavaScript stays byte-for-byte what was reviewed, and this file shares no
+   scope with it. Its stylesheet is public/css/consent.css. */
+
+(() => {
+'use strict';
 
 const KEY = 'ar-consent-v1';
 const cfgEl = document.getElementById('cms-tracking');
@@ -28,8 +33,6 @@ const ID = {
   ads: /^AW-[0-9]{6,12}$/,
   meta: /^[0-9]{10,20}$/,
 };
-
-if (cfg && cfg.v === 1) init(cfg);
 
 function readChoice() {
   try {
@@ -140,7 +143,11 @@ function showBanner(text, ids, {reopen = false} = {}) {
   banner.append(h, p, actions);
   document.body.appendChild(banner);
 
-  const close = () => { banner.remove(); banner = null; };
+  const el = banner;
+  const close = () => {
+    el.remove();
+    if (banner === el) banner = null;
+  };
   yes.addEventListener('click', () => { saveChoice(true); close(); grant(ids); });
   no.addEventListener('click', () => {
     const wasGranted = granted;
@@ -150,3 +157,9 @@ function showBanner(text, ids, {reopen = false} = {}) {
   });
   if (reopen) yes.focus({preventScroll: true});
 }
+
+// Start only after every declaration above has run (let/const are not
+// usable before their line; calling init earlier left the banner state
+// uninitialised).
+if (cfg && cfg.v === 1) init(cfg);
+})();
