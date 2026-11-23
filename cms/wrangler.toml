@@ -1,13 +1,28 @@
 # Aringleb CMS — Cloudflare Worker configuration.
 # Everything here runs on Cloudflare's free plan (see cms/README.md, "Costs").
+#
+# Two environments:
+#   (top level)  PRODUCTION — not created yet. The database id below is a
+#                placeholder on purpose, so `wrangler deploy` without
+#                `--env` fails instead of touching anything real.
+#   [env.dev]    DEVELOPMENT — `npx wrangler deploy --env dev`, using the
+#                development D1 database and R2 bucket that already exist.
+#
+# Bindings the code expects: DB (D1), MEDIA (R2), ASSETS (static editor).
+# Variables (not secret): ALLOWED_ORIGINS, PASSWORD_LOGIN, MEDIA_QUOTA_MB, SITE_URL.
+# Secrets (never in this file, set with `wrangler secret put … [--env dev]`):
+#   UPLOAD_SECRET    HMAC key for upload tokens (32+ random characters)
+#   DEPLOY_HOOK_URL  Netlify build hook (production only; dev has none, so
+#                    publishing in dev saves the release and skips the rebuild)
+# CMS_API_URL is not a Worker setting: it is a Netlify build variable.
 
 name = "aringleb-cms"
 main = "worker/src/index.mjs"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
-# Editor app (/admin) and the page templates it renders drafts into (/site),
-# built by `npm run build` (scripts/build-editor.mjs) into worker/public.
+# Editor app (/admin) and the page templates it renders drafts into
+# (/admin/site), built by `npm run build` (scripts/build-editor.mjs).
 [assets]
 directory = "worker/public"
 binding = "ASSETS"
@@ -17,7 +32,7 @@ run_worker_first = ["/", "/api/*", "/media/*", "/admin"]
 [[d1_databases]]
 binding = "DB"
 database_name = "aringleb-cms"
-# Replace with the id printed by: npx wrangler d1 create aringleb-cms
+# Production: replace with the id printed by `npx wrangler d1 create aringleb-cms`.
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "worker/migrations"
 
@@ -28,8 +43,37 @@ bucket_name = "aringleb-cms-media"
 [vars]
 # The public website. Used to confirm a publication is live.
 SITE_URL = "https://aringleb.com/"
+# The editor's origin on Netlify (its /api is proxied here).
+ALLOWED_ORIGINS = "https://aringleb.com"
+MEDIA_QUOTA_MB = "8000"
 
-# Secrets (never in this file):
-#   npx wrangler secret put DEPLOY_HOOK_URL   ← Netlify build hook for aringleb.com
+# ---------------------------------------------------------------- development
+[env.dev]
+name = "aringleb-cms-dev"
+account_id = "c00993223f95edf7457f0215b9cff4c2"
+workers_dev = true
 
-# Local development reads extra variables from .dev.vars (not committed).
+[env.dev.assets]
+directory = "worker/public"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/", "/api/*", "/media/*", "/admin"]
+
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "aringleb-cms-db-dev"
+database_id = "d1f11e22-77e6-4e27-88d3-61e808430fcc"
+migrations_dir = "worker/migrations"
+
+[[env.dev.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "aringleb-cms-media-dev"
+
+[env.dev.vars]
+# The dev Worker serves its own editor at /admin/, and its own origin is
+# always allowed, so no other origin is listed. No live-site check in dev.
+ALLOWED_ORIGINS = ""
+SITE_URL = ""
+MEDIA_QUOTA_MB = "60"
+
+# Local development (wrangler dev) reads extra variables from .dev.vars (not committed).

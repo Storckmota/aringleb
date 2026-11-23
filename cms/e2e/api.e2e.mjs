@@ -1,5 +1,9 @@
-/* Group "api": the Worker's security and storage, against the real local
-   runtime (workerd + D1 + R2), no browser. Run with: npm run test:e2e -- api */
+/* Group "api": the Worker's security and storage, no browser.
+   Local (workerd + local D1/R2): npm run test:e2e -- api
+   Remote dev Worker on Cloudflare: node scripts/dev-remote.mjs test, which
+   sets CMS_E2E_WORKER / CMS_E2E_PANEL to the dev Worker's URL (it serves its
+   own editor, so both are the same origin) and runs with password sign-in
+   off, as in production. */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +13,10 @@ import {createHash} from 'node:crypto';
 import {createSoftPasskey} from '../test/soft-authenticator.mjs';
 import {readInvite} from './env.mjs';
 
-const W = 'http://localhost:8787';          // the Worker itself
-const PANEL = 'http://localhost:4173';      // the editor's origin (Netlify in production)
+const W = process.env.CMS_E2E_WORKER || 'http://localhost:8787';      // the Worker itself
+const PANEL = process.env.CMS_E2E_PANEL || 'http://localhost:4173';  // the editor's origin (Netlify in production)
+const RP_ID = new URL(PANEL).hostname;                                // passkeys are bound to it
+
 const SITE = resolve(import.meta.dirname, '../..');
 const sha = buf => createHash('sha256').update(buf).digest('hex');
 
@@ -37,13 +43,13 @@ function client(origin = PANEL) {
 async function registerWith(pk, token, c) {
   const o = await c.call('/api/auth/passkey/register/options', {method: 'POST', json: {token}});
   if (o.status !== 200) return o;
-  const cred = await pk.register({rpId: 'localhost', origin: PANEL, challenge: o.data.publicKey.challenge});
+  const cred = await pk.register({rpId: RP_ID, origin: PANEL, challenge: o.data.publicKey.challenge});
   return c.call('/api/auth/passkey/register', {method: 'POST', json: {token, challengeId: o.data.challengeId, credential: cred, label: 'Test device'}});
 }
 
 async function signInWith(pk, c, opts = {}) {
   const o = await c.call('/api/auth/passkey/login/options', {method: 'POST', json: {}});
-  const assertion = await pk.sign({rpId: 'localhost', origin: opts.origin || PANEL, challenge: o.data.publicKey.challenge, ...opts});
+  const assertion = await pk.sign({rpId: RP_ID, origin: opts.origin || PANEL, challenge: o.data.publicKey.challenge, ...opts});
   return {res: await c.call('/api/auth/passkey/login', {method: 'POST', json: {challengeId: o.data.challengeId, credential: assertion}}), challengeId: o.data.challengeId, assertion};
 }
 
@@ -82,8 +88,14 @@ test('passkey: sign-in works, and every forgery is refused', async () => {
   assert.equal((await foreign.call('/api/auth/passkey/login/options', {method: 'POST', json: {}})).status, 403, 'sign-in pages on other origins cannot even start');
 });
 
-test('password sign-in (development only) still locks after repeated failures', async () => {
+test('password sign-in: off where it should be; where on (development), it locks after repeated failures', async () => {
   const c = client();
+  const probe = await c.call('/api/auth/me');
+  if (!probe.data.passwordLogin) {
+    const r = await c.call('/api/auth/login', {method: 'POST', json: {email: 'passkey@example.test', password: 'any-password-at-all'}});
+    assert.equal(r.status, 403, 'password sign-in is refused when PASSWORD_LOGIN is not on');
+    return;
+  }
   for (let i = 0; i < 5; i++) assert.equal((await c.call('/api/auth/login', {method: 'POST', json: {email: 'lockout@example.test', password: 'wrong-password-1'}})).status, 401);
   const locked = await c.call('/api/auth/login', {method: 'POST', json: {email: 'lockout@example.test', password: 'Temporary-Local-Pass-2026'}});
   assert.equal(locked.status, 429);
@@ -131,7 +143,9 @@ let bigAsset;
 
 test('a 21 MB camera photo uploads in parts, checked by type, size and checksum', async () => {
   const pre = await fetch(`${W}/api/media/uploads/0123456789abcdef0123456789abcdef/original`, {method: 'OPTIONS', headers: {Origin: PANEL, 'Access-Control-Request-Method': 'PUT'}});
-  assert.equal(pre.headers.get('access-control-allow-origin'), PANEL, 'the editor origin may send upload parts');
+  // Cross-origin (editor on Netlify → Worker): the editor origin is allowed.
+  // Same origin (the dev Worker serving its own editor): no CORS needed.
+  assert.equal(pre.headers.get('access-control-allow-origin'), PANEL === W ? null : PANEL, 'the editor origin may send upload parts');
   const evilPre = await fetch(`${W}/api/media/uploads/0123456789abcdef0123456789abcdef/original`, {method: 'OPTIONS', headers: {Origin: 'https://evil.example', 'Access-Control-Request-Method': 'PUT'}});
   assert.equal(evilPre.headers.get('access-control-allow-origin'), null, 'other origins may not');
 
@@ -171,7 +185,7 @@ test('uploads refuse wrong checksums, disguised files, bad tokens and over-quota
   const forged = await fetch(`${W}/api/media/uploads/0123456789abcdef0123456789abcdef/original`, {method: 'PUT', body: 'x'.repeat(200), headers: {Authorization: 'Bearer 0123456789abcdef0123456789abcdef.1.9999999999999.AAAA', Origin: PANEL}});
   assert.equal(forged.status, 401);
 
-  // Storage cap (MEDIA_QUOTA_MB=50 in the test configuration).
+  // Storage cap (MEDIA_QUOTA_MB=50 locally, 60 on the dev Worker).
   const over = await editor.call('/api/media/uploads', {method: 'POST', json: {kind: 'video', filename: 'big.mp4', original: {size: 79 * 1024 * 1024, type: 'video/mp4', sha256: 'a'.repeat(64)}}});
   assert.equal(over.status, 507, JSON.stringify(over.data));
 });
