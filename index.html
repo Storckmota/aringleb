@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alexander Ringleb &middot; Miami Hospitality Operator &amp; Partner</title>
-<meta name="description" content="Alexander Ringleb is a Miami-based hospitality operator, restaurant builder, and strategic partner for international investors entering the South Florida market. Burgermeister, The Office Delray, Europa Deli and Vice Lounge.">
-<meta property="og:title" content="Alexander Ringleb &middot; Miami Hospitality Operator &amp; Partner">
-<meta property="og:description" content="35 years in hospitality. Your edge in the Miami market. For investors &amp; partners in South Florida.">
-<meta property="og:image" content="assets/img/hero-ringleb-1400.webp">
+<title data-cms="seo.title">Alexander Ringleb &middot; Miami Hospitality Operator &amp; Partner</title>
+<meta name="description" content="Alexander Ringleb is a Miami-based hospitality operator, restaurant builder, and strategic partner for international investors entering the South Florida market. Burgermeister, The Office Delray, Europa Deli and Vice Lounge." data-cms-attr="content:{seo.description}">
+<meta property="og:title" content="Alexander Ringleb &middot; Miami Hospitality Operator &amp; Partner" data-cms-attr="content:{seo.ogTitle}">
+<meta property="og:description" content="Over 40 years in hospitality. Your edge in the Miami market. For investors &amp; partners in South Florida." data-cms-attr="content:{seo.ogDescription}">
+<meta property="og:image" content="assets/img/hero-ringleb-1400.webp" data-cms-if="seo.ogImage" data-cms-attr="content:{seo.ogImage}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f5f0'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-weight='700' font-size='34' fill='%230d2a1b' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/GamayEditorialBlack.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GamayRegular.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +17,7 @@
      second preload for the WebP would make every AVIF-capable browser
      download both. Browsers without AVIF ignore this link and fetch the
      WebP from <picture> on the fetchpriority="high" the <img> carries. -->
-<link rel="preload" as="image" type="image/avif" href="assets/img/hero-ringleb-1400.avif"
+<link rel="preload" as="image" type="image/avif" href="assets/img/hero-ringleb-1400.avif" data-cms-preload="hero.image"
       imagesrcset="assets/img/hero-ringleb-800.avif 800w, assets/img/hero-ringleb-1400.avif 1400w, assets/img/hero-ringleb-2200.avif 2200w"
       imagesizes="(max-width: 620px) min(86vw, 420px), (max-width: 999px) min(86vw, 560px), min(60vw, 1800px)">
 <link rel="stylesheet" href="css/hero.css">
@@ -59,7 +59,7 @@
 </script>
 <div class="site-preloader" id="site-preloader" role="presentation" aria-hidden="true">
   <div class="preloader-inner">
-    <span class="preloader-word">Hospitality</span>
+    <span class="preloader-word" data-cms="preloader.word">Hospitality</span>
     <span class="preloader-mark"><span class="pm-l">A</span><i class="pm-dash"></i><span class="pm-l">R</span></span>
   </div>
 </div>
@@ -80,7 +80,7 @@
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.1 6.3 12.4 6.6 12.7a.55.55 0 0 0 .82 0C12.7 21.4 19 14.1 19 9a7 7 0 0 0-7-7m0 9.8A2.8 2.8 0 1 1 14.8 9 2.8 2.8 0 0 1 12 11.8"/></symbol>
 </svg>
 
-<a class="skip-link" href="#about">Skip to content</a>
+<a class="skip-link" href="#about" data-cms="site.skipLink">Skip to content</a>
 
 <!-- ============================================================
      Header — three zones (PDF p.1): monogram left, the five-item menu
@@ -96,15 +96,11 @@
   <a class="monogram" href="#top" aria-label="Alexander Ringleb — home">A&#8202;&mdash;&#8202;R</a>
 
   <div class="nav-panel" id="site-nav">
-    <nav class="site-nav" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="press/">Press</a>
-      <a href="insights/">Insights</a>
-      <a href="opportunities/">Opportunities</a>
-      <a href="contact/">Contact</a>
+    <nav class="site-nav" aria-label="Primary" data-cms-list="site.nav">
+      <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}" data-cms-current="url"></a></template>
     </nav>
 
-    <ul class="social-row social-row--sheet" aria-label="Social profiles">
+    <ul class="social-row social-row--sheet" aria-label="Social profiles" data-cms-social>
       <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -113,7 +109,7 @@
   </div>
 
   <div class="head-right">
-    <ul class="social-row social-row--head" aria-label="Social profiles">
+    <ul class="social-row social-row--head" aria-label="Social profiles" data-cms-social>
       <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -123,7 +119,7 @@
     <!-- The one "Let's talk". It stays out of sight while the hero holds
          the CTA, and fades in here once the hero is behind you, so only
          one of the two is ever visible. Without JS this is the only one. -->
-    <a class="nav-pill" id="nav-talk" href="contact/">Let&rsquo;s talk</a>
+    <a class="nav-pill" id="nav-talk" href="contact/" data-cms="site.navCta.label" data-cms-attr="href:{site.navCta.url}">Let&rsquo;s talk</a>
 
     <button class="nav-toggle" id="nav-toggle" type="button"
             aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
@@ -165,12 +161,12 @@
     <div class="hero-stage">
       <figure class="hero-shot">
         <picture>
-          <source type="image/avif"
+          <source type="image/avif" data-cms-avif
                   srcset="assets/img/hero-ringleb-800.avif 800w,
                           assets/img/hero-ringleb-1400.avif 1400w,
                           assets/img/hero-ringleb-2200.avif 2200w"
                   sizes="(max-width: 620px) min(86vw, 420px), (max-width: 999px) min(86vw, 560px), min(60vw, 1800px)">
-          <img src="assets/img/hero-ringleb-1400.webp"
+          <img data-cms-img="hero.image" src="assets/img/hero-ringleb-1400.webp"
                srcset="assets/img/hero-ringleb-800.webp 800w,
                        assets/img/hero-ringleb-1400.webp 1400w,
                        assets/img/hero-ringleb-2200.webp 2200w"
@@ -183,8 +179,8 @@
 
     <div class="hero-say">
       <h1 class="headline">
-        <span class="line"><span class="line-in">Built in hospitality.</span></span>
-        <span class="line"><span class="line-in">Proven in <em>Miami.</em></span></span>
+        <span class="line"><span class="line-in" data-cms="hero.headline1">Built in hospitality.</span></span>
+        <span class="line"><span class="line-in" data-cms="hero.headline2">Proven in <em>Miami.</em></span></span>
       </h1>
     </div>
 
@@ -195,13 +191,13 @@
          scroll dependency. It is a real line of text, not decoration:
          this is now the page's one occurrence of the full name. -->
     <div class="hero-foot">
-      <p class="hero-name">Alexander Ringleb</p>
+      <p class="hero-name" data-cms="hero.name">Alexander Ringleb</p>
 
       <div class="cta-wrap">
-        <a class="cta hero-cta" href="contact/" data-magnetic>
+        <a class="cta hero-cta" href="contact/" data-magnetic data-cms-attr="href:{hero.cta.url}">
           <span class="cta-flip">
-            <span class="cta-label">Let&rsquo;s talk&ensp;&#8599;</span>
-            <span class="cta-label" aria-hidden="true">Let&rsquo;s talk&ensp;&#8599;</span>
+            <span class="cta-label" data-cms="hero.cta.label" data-cms-suffix="&ensp;&#8599;">Let&rsquo;s talk&ensp;&#8599;</span>
+            <span class="cta-label" aria-hidden="true" data-cms="hero.cta.label" data-cms-suffix="&ensp;&#8599;">Let&rsquo;s talk&ensp;&#8599;</span>
           </span>
         </a>
       </div>
@@ -213,27 +209,11 @@
        An editorial rule, not a row of cards. -->
   <div class="proof-strip" aria-label="Career highlights">
     <div class="proof-marquee">
-      <ul class="proof-track">
-        <li>Burgermeister, Miami</li>
-        <li>The Office, Delray Beach</li>
-        <li>Balthazar, New York</li>
-        <li>Wolfgang&rsquo;s, Beverly Hills</li>
-        <li>Casa Tua, Miami Beach</li>
-        <li>Devito, Miami Beach</li>
-        <li>Casa Casuarina, Miami Beach</li>
-        <li>Vice Lounge, Miami</li>
-        <li>Europa Deli, Miami Beach</li>
+      <ul class="proof-track" data-cms-list="career">
+        <template data-cms-template><li data-cms="text"></li></template>
       </ul>
-      <ul class="proof-track proof-track--dup" aria-hidden="true">
-        <li>Burgermeister, Miami</li>
-        <li>The Office, Delray Beach</li>
-        <li>Balthazar, New York</li>
-        <li>Wolfgang&rsquo;s, Beverly Hills</li>
-        <li>Casa Tua, Miami Beach</li>
-        <li>Devito, Miami Beach</li>
-        <li>Casa Casuarina, Miami Beach</li>
-        <li>Vice Lounge, Miami</li>
-        <li>Europa Deli, Miami Beach</li>
+      <ul class="proof-track proof-track--dup" aria-hidden="true" data-cms-list="career">
+        <template data-cms-template><li data-cms="text"></li></template>
       </ul>
     </div>
   </div>
@@ -250,23 +230,20 @@
     <div class="wrap about-grid">
 
       <div class="about-lede" data-rv>
-        <div class="sec-head sec-head--plain"><p class="sec-kicker">About</p></div>
-        <h2 class="sec-display about-title title-pine" id="about-title">The operator investors <em>trust in Miami.</em></h2>
+        <div class="sec-head sec-head--plain"><p class="sec-kicker" data-cms="about.kicker">About</p></div>
+        <h2 class="sec-display about-title title-pine" id="about-title" data-cms="about.title">The operator investors <em>trust in Miami.</em></h2>
       </div>
 
       <figure class="about-shot about-shot--main" data-rv data-rv-i="1">
-        <img src="assets/img/DSC_4157-1400.webp" srcset="assets/img/DSC_4157-800.webp 800w, assets/img/DSC_4157-1400.webp 1400w, assets/img/DSC_4157-2000.webp 2000w" sizes="(max-width: 1080px) 92vw, 42vw" alt="Alexander Ringleb in one of the rooms he operates in Miami" loading="lazy" width="1400" height="2100">
+        <img data-cms-img="about.image" src="assets/img/DSC_4157-1400.webp" srcset="assets/img/DSC_4157-800.webp 800w, assets/img/DSC_4157-1400.webp 1400w, assets/img/DSC_4157-2000.webp 2000w" sizes="(max-width: 1080px) 92vw, 42vw" alt="Alexander Ringleb in one of the rooms he operates in Miami" loading="lazy" width="1400" height="2100">
       </figure>
 
-      <div class="about-body" data-rv>
-        <p class="body-p lede">Born in <strong>Bochum, Germany</strong>, Alexander grew up watching his great-aunt run her restaurant in Austria with grace and intention. The rhythm of a full room imprinted on him before he had words for it. Hospitality wasn&rsquo;t a career choice. It was already in the room.</p>
-        <p class="body-p">He formalized his craft at <strong>culinary school in Germany</strong>, trained at the Holiday Inn, then took his talent to <strong>Aruba</strong> and the United States, rising from server to <strong>General Manager</strong> at <strong>Balthazar</strong> in New York, <strong>Wolfgang&rsquo;s Steakhouse</strong> in Beverly Hills, <strong>Casa Tua</strong> in Miami Beach, and the <strong>Versace Mansion</strong>, where he served as <strong>Director of Operations</strong>.</p>
-        <p class="body-p">Few people understand Miami the way Alexander does. He has lived through its boom cycles and slow seasons, watched neighborhoods transform, and learned to read the city&rsquo;s rhythms before the market catches on. He knows which corridors are rising, and which ones aren&rsquo;t.</p>
-        <p class="body-p">His network of <strong>general contractors, vendors, city officials, and expediters</strong> gives every project a decisive edge, from the first permit to opening night. He is genuinely embedded in the <strong>Miami community</strong>, known for charitable involvement and showing up for the people of this city.</p>
+      <div class="about-body" data-rv data-cms-list="about.paragraphs" data-cms-first-class="lede">
+        <template data-cms-template><p class="body-p" data-cms="text"></p></template>
       </div>
 
       <div class="about-close" data-rv data-rv-i="1">
-        <p class="about-act"><a class="btn-solid" href="contact/"><span>Let&rsquo;s talk</span></a></p>
+        <p class="about-act"><a class="btn-solid" href="contact/" data-cms-attr="href:{about.cta.url}"><span data-cms="about.cta.label">Let&rsquo;s talk</span></a></p>
       </div>
 
     </div>
@@ -282,10 +259,10 @@
     <blockquote class="quote-in">
       <div class="quote-lane" data-quote-lane>
         <div class="quote-track">
-          <p class="quote-tx" data-quote-line>The best operators don&rsquo;t just run restaurants. They shape how people experience a city.</p>
+          <p class="quote-tx" data-quote-line data-cms="quote.text">The best operators don&rsquo;t just run restaurants. They shape how people experience a city.</p>
         </div>
       </div>
-      <cite class="quote-by">Alexander Ringleb</cite>
+      <cite class="quote-by" data-cms="quote.by">Alexander Ringleb</cite>
     </blockquote>
   </section>
 
@@ -319,9 +296,9 @@
     <div class="wrap">
       <div class="cases-head">
         <div class="cases-say" data-rv>
-          <div class="sec-head sec-head--plain"><p class="sec-kicker">Cases</p></div>
-          <h2 class="sec-display" id="cases-title">The record, house <em>by house.</em></h2>
-          <p class="sec-support cases-lede">Four houses in South Florida. Two of them are set out in full here: one built from nothing into one of Miami&rsquo;s most recognized brands, one that has held Atlantic Avenue for seventeen years.</p>
+          <div class="sec-head sec-head--plain"><p class="sec-kicker" data-cms="cases.kicker">Cases</p></div>
+          <h2 class="sec-display" id="cases-title" data-cms="cases.title">The record, house <em>by house.</em></h2>
+          <p class="sec-support cases-lede" data-cms="cases.lede">Four houses in South Florida. Two of them are set out in full here: one built from nothing into one of Miami&rsquo;s most recognized brands, one that has held Atlantic Avenue for seventeen years.</p>
         </div>
 
         <!-- The index page 4 drew as circles of logo. No logo file has been
@@ -336,33 +313,18 @@
              same location, an honest unavailable state and no false panel.
              The data-case-panel/data-case-open pairing lets a future case be
              added without duplicating the controller. -->
-        <ul class="case-marks" aria-label="The four houses">
-          <li data-rv data-rv-i="1">
-            <a href="#case=burgermeister" data-case-open="burgermeister" aria-haspopup="dialog">
-              <span class="cm-disc"><span class="cm-word">Burgermeister</span></span>
-              <span class="cm-place">Brickell &amp; South&nbsp;Beach, Miami</span>
+        <ul class="case-marks" aria-label="The four houses" data-cms-list="cases.marks">
+          <template data-cms-template><li data-rv data-cms-attr="data-rv-i:{$stagger4}">
+            <a data-cms-if="opens" data-cms-attr="href:#case={opens};data-case-open:{opens}" aria-haspopup="dialog">
+              <span class="cm-disc"><span class="cm-word" data-cms="name"></span></span>
+              <span class="cm-place" data-cms="place"></span>
             </a>
-          </li>
-          <li data-rv data-rv-i="2">
-            <a href="#case=the-office" data-case-open="the-office" aria-haspopup="dialog">
-              <span class="cm-disc"><span class="cm-word">The Office<br>Delray</span></span>
-              <span class="cm-place">Atlantic Avenue, Delray&nbsp;Beach</span>
-            </a>
-          </li>
-          <li data-rv data-rv-i="3">
-            <span class="cm-still" aria-disabled="true">
-              <span class="cm-disc"><span class="cm-word">Europa Deli</span></span>
-              <span class="cm-place">Miami&nbsp;Beach</span>
+            <span class="cm-still" aria-disabled="true" data-cms-if="!opens">
+              <span class="cm-disc"><span class="cm-word" data-cms="name"></span></span>
+              <span class="cm-place" data-cms="place"></span>
               <span class="sr-only">Case material is not yet available.</span>
             </span>
-          </li>
-          <li data-rv data-rv-i="4">
-            <span class="cm-still" aria-disabled="true">
-              <span class="cm-disc"><span class="cm-word">Vice Lounge</span></span>
-              <span class="cm-place">Miami</span>
-              <span class="sr-only">Case material is not yet available.</span>
-            </span>
-          </li>
+          </li></template>
         </ul>
       </div>
     </div>
@@ -373,49 +335,40 @@
 
   <section class="sec case case-bm case-drawer-panel" id="burgermeister" aria-labelledby="bm-title" data-case-panel="burgermeister">
     <div class="case-drawer-bar"><button class="case-close" type="button" data-case-close>Back to cases</button></div>
-    <p class="case-word" aria-hidden="true">BURGERMEISTER</p>
+    <p class="case-word" aria-hidden="true" data-cms="burgermeister.word">BURGERMEISTER</p>
     <div class="wrap case-in">
 
       <div class="case-head" data-rv>
-        <div class="sec-head sec-head--plain"><p class="sec-kicker">01 &middot; Burgermeister Miami</p></div>
-        <h2 class="case-title" id="bm-title"><span class="case-title-main">Built from nothing.</span> <em>Now one of Miami&rsquo;s most recognized brands.</em></h2>
+        <div class="sec-head sec-head--plain"><p class="sec-kicker" data-cms="burgermeister.kicker">01 &middot; Burgermeister Miami</p></div>
+        <h2 class="case-title" id="bm-title"><span class="case-title-main" data-cms="burgermeister.titleMain">Built from nothing.</span> <em data-cms="burgermeister.titleEm">Now one of Miami&rsquo;s most recognized brands.</em></h2>
       </div>
 
       <figure class="case-shot case-shot--lead" data-rv data-rv-i="1">
-        <img src="assets/img/DSC_4159-1400.webp" srcset="assets/img/DSC_4159-800.webp 800w, assets/img/DSC_4159-1400.webp 1400w, assets/img/DSC_4159-2000.webp 2000w" sizes="(max-width: 1080px) 92vw, 38vw" alt="Alexander Ringleb, arms crossed, in the Burgermeister dining room" loading="lazy" width="1400" height="1916">
+        <img data-cms-img="burgermeister.leadImage" src="assets/img/DSC_4159-1400.webp" srcset="assets/img/DSC_4159-800.webp 800w, assets/img/DSC_4159-1400.webp 1400w, assets/img/DSC_4159-2000.webp 2000w" sizes="(max-width: 1080px) 92vw, 38vw" alt="Alexander Ringleb, arms crossed, in the Burgermeister dining room" loading="lazy" width="1400" height="1916">
       </figure>
 
-      <div class="case-copy" data-rv>
-        <p class="body-p">Burgermeister started with one conviction: that a burger could be genuinely great. <strong>Built from scratch with limited funds</strong>, it became one of Miami&rsquo;s highest-rated restaurant concepts, earning national attention for its quality, consistency, and character.</p>
-        <p class="body-p">With locations in <strong>Brickell and South Beach</strong>, Burgermeister is the clearest proof of what Alexander delivers: a concept taken from nothing to remarkable, in one of the world&rsquo;s most competitive markets.</p>
-        <p class="body-p">From menu to interior design, staff culture to neighborhood positioning. Every element was his. <strong>Not a franchise. An original.</strong></p>
+      <div class="case-copy" data-rv data-cms-list="burgermeister.paragraphs">
+        <template data-cms-template><p class="body-p" data-cms="text"></p></template>
       </div>
 
       <figure class="case-shot case-shot--wide" data-rv>
-        <img src="assets/img/case-bm-room-1200.webp" srcset="assets/img/case-bm-room-700.webp 700w, assets/img/case-bm-room-1200.webp 1200w" sizes="(max-width: 1080px) 92vw, 62vw" alt="Alexander Ringleb standing in the open kitchen and dining room, under the house neon" loading="lazy" width="1200" height="1010">
+        <img data-cms-img="burgermeister.wideImage" src="assets/img/case-bm-room-1200.webp" srcset="assets/img/case-bm-room-700.webp 700w, assets/img/case-bm-room-1200.webp 1200w" sizes="(max-width: 1080px) 92vw, 62vw" alt="Alexander Ringleb standing in the open kitchen and dining room, under the house neon" loading="lazy" width="1200" height="1010">
       </figure>
 
       <figure class="case-shot case-shot--tall" data-rv data-rv-i="1">
-        <img src="assets/img/case-bm-work-900.webp" srcset="assets/img/case-bm-work-600.webp 600w, assets/img/case-bm-work-900.webp 900w" sizes="(max-width: 1080px) 92vw, 30vw" alt="A cook finishing a plated burger on the long table during service" loading="lazy" width="900" height="1241">
+        <img data-cms-img="burgermeister.tallImage" src="assets/img/case-bm-work-900.webp" srcset="assets/img/case-bm-work-600.webp 600w, assets/img/case-bm-work-900.webp 900w" sizes="(max-width: 1080px) 92vw, 30vw" alt="A cook finishing a plated burger on the long table during service" loading="lazy" width="900" height="1241">
       </figure>
 
-      <dl class="case-stats" data-rv aria-label="Burgermeister operating record">
-        <div><dt>Miami Locations</dt><dd>2</dd></div>
-        <div><dt>Years Operating</dt><dd>10+</dd></div>
-        <div><dt>Google Rating</dt><dd>4.7&#9733;</dd></div>
+      <dl class="case-stats" data-rv aria-label="Burgermeister operating record" data-cms-list="burgermeister.stats">
+        <template data-cms-template><div><dt data-cms="label"></dt><dd data-cms="value"></dd></div></template>
       </dl>
 
       <div class="case-awards" data-rv data-rv-i="1">
-        <p class="case-aw-title">Recognition</p>
-        <ul class="case-aw-list">
-          <li>Haute Living Feature</li>
-          <li>VoyageMIA Cover Story</li>
-          <li>SOBEWFF Official Personality</li>
-          <li>Miami New Times</li>
-          <li>Biscayne Times</li>
-          <li>Burger Beast Podcast</li>
-          <li>South Florida&rsquo;s Best Burger</li>
+        <p class="case-aw-title" data-cms="burgermeister.awardsTitle">Recognition</p>
+        <ul class="case-aw-list" data-cms-list="burgermeister.awards">
+          <template data-cms-template><li data-cms="text"></li></template>
         </ul>
+        <a class="btn-outline press-cta" href="https://burgermeistermiami.com/" target="_blank" rel="noopener noreferrer" data-cms-if="burgermeister.cta.url" data-cms="burgermeister.cta.label" data-cms-attr="href:{burgermeister.cta.url}">Visit burgermeistermiami.com<span class="arr" aria-hidden="true" data-cms-keep>&ensp;&#8599;</span></a>
       </div>
 
     </div>
@@ -426,21 +379,20 @@
     <div class="wrap case-in case-in--to">
 
       <div class="case-head" data-rv>
-        <div class="sec-head sec-head--plain"><p class="sec-kicker">02 &middot; The Office Delray</p></div>
-        <h2 class="case-title" id="to-title">17 years. <em>Still the one people come back to.</em></h2>
+        <div class="sec-head sec-head--plain"><p class="sec-kicker" data-cms="theOffice.kicker">02 &middot; The Office Delray</p></div>
+        <h2 class="case-title" id="to-title" data-cms="theOffice.title">17 years. <em>Still the one people come back to.</em></h2>
       </div>
 
       <figure class="case-shot case-shot--lead" data-rv data-rv-i="1">
-        <img src="assets/img/alex-service-900.webp" srcset="assets/img/alex-service-600.webp 600w, assets/img/alex-service-900.webp 900w" sizes="(max-width: 1080px) 92vw, 38vw" alt="Alexander Ringleb pouring the top of a champagne tower during an evening service" loading="lazy" width="900" height="1101">
+        <img data-cms-img="theOffice.leadImage" src="assets/img/alex-service-900.webp" srcset="assets/img/alex-service-600.webp 600w, assets/img/alex-service-900.webp 900w" sizes="(max-width: 1080px) 92vw, 38vw" alt="Alexander Ringleb pouring the top of a champagne tower during an evening service" loading="lazy" width="900" height="1101">
       </figure>
 
-      <div class="case-copy" data-rv>
-        <p class="body-p">The Office Delray is a cornerstone of Atlantic Avenue, one of South Florida&rsquo;s most vibrant dining corridors. For <strong>17 years</strong>, it has outlasted trends, survived cycles, and earned the kind of loyalty you can&rsquo;t manufacture.</p>
-        <p class="body-p">Most restaurants don&rsquo;t survive their third year. The Office has thrived for nearly two decades. That is not luck. It is the result of the right concept, the right market, and the right operator. <strong>It compounds in value over time.</strong></p>
+      <div class="case-copy" data-rv data-cms-list="theOffice.paragraphs">
+        <template data-cms-template><p class="body-p" data-cms="text"></p></template>
       </div>
 
       <figure class="case-shot case-shot--wide" data-rv>
-        <img src="assets/img/office-team-1400.webp" srcset="assets/img/office-team-800.webp 800w, assets/img/office-team-1400.webp 1400w" sizes="(max-width: 1080px) 92vw, 92vw" alt="The Office Delray floor team, in shirts reading The Office Delray, Atlantic Ave, FL" loading="lazy" width="1400" height="933">
+        <img data-cms-img="theOffice.wideImage" src="assets/img/office-team-1400.webp" srcset="assets/img/office-team-800.webp 800w, assets/img/office-team-1400.webp 1400w" sizes="(max-width: 1080px) 92vw, 92vw" alt="The Office Delray floor team, in shirts reading The Office Delray, Atlantic Ave, FL" loading="lazy" width="1400" height="933">
       </figure>
 
     </div>
@@ -452,30 +404,18 @@
     <div class="wrap home-social-wrap">
       <div class="home-social-head" data-rv>
         <div>
-          <p class="sec-kicker">Social media</p>
-          <h2 class="sec-display title-pine" id="social-title">Miami through an <em>operator&rsquo;s eyes.</em></h2>
+          <p class="sec-kicker" data-cms="social.kicker">Social media</p>
+          <h2 class="sec-display title-pine" id="social-title" data-cms="social.title">Miami through an <em>operator&rsquo;s eyes.</em></h2>
         </div>
-        <a class="btn-outline" href="/insights/">View all Insights<span class="arr" aria-hidden="true">&ensp;&rarr;</span></a>
+        <a class="btn-outline" href="/insights/" data-cms="social.cta.label" data-cms-attr="href:{social.cta.url}">View all Insights<span class="arr" aria-hidden="true" data-cms-keep>&ensp;&rarr;</span></a>
       </div>
-      <ol class="social-selection">
-        <li class="reel" data-rv data-rv-i="1" data-social-item>
-          <figure class="reel-media" data-social-media data-video-src="/assets/video/social-1.mp4"><img src="/assets/img/social-1.jpg" alt="" loading="lazy" width="640" height="1136"></figure>
-          <div class="reel-head"><span class="reel-n" aria-hidden="true">01</span><h3 class="reel-t">Miami Marine Stadium</h3></div>
-          <p class="reel-s">The vote over a 34-year landmark</p>
-          <a class="reel-cta btn-outline btn-outline--sm" href="https://www.instagram.com/reel/Dal4KnxRo1k/" target="_blank" rel="noopener noreferrer">View on Instagram <span aria-hidden="true">&#8599;</span></a>
-        </li>
-        <li class="reel" data-rv data-rv-i="2" data-social-item>
-          <figure class="reel-media" data-social-media data-video-src="/assets/video/social-2.mp4"><img src="/assets/img/social-2.jpg" alt="" loading="lazy" width="640" height="1136"></figure>
-          <div class="reel-head"><span class="reel-n" aria-hidden="true">02</span><h3 class="reel-t">The &lsquo;luxury&rsquo; condo problem</h3></div>
-          <p class="reel-s">When luxury stops meaning built to last</p>
-          <a class="reel-cta btn-outline btn-outline--sm" href="https://www.instagram.com/reel/DajUT4pRB-d/" target="_blank" rel="noopener noreferrer">View on Instagram <span aria-hidden="true">&#8599;</span></a>
-        </li>
-        <li class="reel" data-rv data-rv-i="3" data-social-item>
-          <figure class="reel-media" data-social-media data-video-src="/assets/video/social-3.mp4"><img src="/assets/img/social-3.jpg" alt="" loading="lazy" width="640" height="1136"></figure>
-          <div class="reel-head"><span class="reel-n" aria-hidden="true">03</span><h3 class="reel-t">Miami&rsquo;s dining squeeze</h3></div>
-          <p class="reel-s">Why mid-tier restaurants are closing</p>
-          <a class="reel-cta btn-outline btn-outline--sm" href="https://www.instagram.com/reel/DagnzthxHqQ/" target="_blank" rel="noopener noreferrer">View on Instagram <span aria-hidden="true">&#8599;</span></a>
-        </li>
+      <ol class="social-selection" data-cms-list="@insights.reels" data-cms-limit="3">
+        <template data-cms-template><li class="reel" data-rv data-cms-attr="data-rv-i:{$n}" data-social-item>
+          <figure class="reel-media" data-social-media data-cms-attr="data-video-src:{video.src}"><img data-cms-img="cover" data-cms-loading="lazy" src="" alt="" width="640" height="1136"></figure>
+          <div class="reel-head"><span class="reel-n" aria-hidden="true" data-cms="$n2"></span><h3 class="reel-t" data-cms="title"></h3></div>
+          <p class="reel-s" data-cms="subtitle"></p>
+          <a class="reel-cta btn-outline btn-outline--sm" data-cms-attr="href:{url}" target="_blank" rel="noopener noreferrer" data-cms="@insights.reelCtaLabel" data-cms-suffix=" "><span aria-hidden="true" data-cms-keep>&#8599;</span></a>
+        </li></template>
       </ol>
     </div>
   </section>
@@ -487,29 +427,21 @@
     <div class="footer-top">
       <div class="footer-id">
         <a class="monogram footer-mono" href="#top" aria-label="Back to top">A&#8202;&mdash;&#8202;R</a>
-        <p class="footer-name">Alexander Ringleb</p>
-        <p class="footer-line">Miami &middot; Hospitality &middot; 35+ Years</p>
+        <p class="footer-name" data-cms="site.footer.name">Alexander Ringleb</p>
+        <p class="footer-line" data-cms="site.footer.line">Miami &middot; Hospitality &middot; 40+ Years</p>
       </div>
-      <nav class="footer-col" aria-label="Navigate">
-        <p class="footer-ch">Navigate</p>
-        <a href="#about">Alexander Ringleb</a>
-        <a href="#cases">Cases</a>
-        <a href="press/">Press</a>
-        <a href="insights/">Insights</a>
-        <a href="opportunities/">Opportunities</a>
-        <a href="contact/">Contact</a>
+      <nav class="footer-col" aria-label="Navigate" data-cms-attr="aria-label:{site.footer.navTitle}" data-cms-list="site.footer.navLinks">
+        <p class="footer-ch" data-cms="site.footer.navTitle">Navigate</p>
+        <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}"></a></template>
       </nav>
-      <nav class="footer-col" aria-label="Opportunities">
-        <p class="footer-ch">Opportunities</p>
-        <a href="opportunities/">E-2 Investment Ventures</a>
-        <a href="opportunities/">EB-5 Investment Ventures</a>
-        <a href="contact/">Restaurant Partnerships</a>
-        <a href="contact/">Consulting &amp; Advisory</a>
+      <nav class="footer-col" aria-label="Opportunities" data-cms-attr="aria-label:{site.footer.oppTitle}" data-cms-list="site.footer.oppLinks">
+        <p class="footer-ch" data-cms="site.footer.oppTitle">Opportunities</p>
+        <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}"></a></template>
       </nav>
     </div>
     <div class="footer-base">
-      <span>&copy; 2026 aringleb.com &middot; All rights reserved.</span>
-      <ul class="social-row footer-soc" aria-label="Social profiles">
+      <span data-cms="site.footer.copyright">&copy; 2026 aringleb.com &middot; All rights reserved.<button type="button" class="footer-cookie" data-cms-keep data-cms-if="$tracking" data-consent-open hidden><span data-cms="site.footer.cookieSettings">Cookie settings</span></button></span>
+      <ul class="social-row footer-soc" aria-label="Social profiles" data-cms-social>
         <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
         <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
         <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -517,7 +449,7 @@
       </ul>
     </div>
   </div>
-  <p class="footer-sign" aria-hidden="true">Ringleb</p>
+  <p class="footer-sign" aria-hidden="true" data-cms="site.footer.sign">Ringleb</p>
 </footer>
 
 

@@ -1,0 +1,98 @@
+{
+  "social": {
+    "instagram": "https://instagram.com/iamalexander.r",
+    "twitter": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "skipLink": "Skip to content",
+  "nav": [
+    {
+      "_key": "about",
+      "label": "About",
+      "url": "/#about"
+    },
+    {
+      "_key": "press",
+      "label": "Press",
+      "url": "/press/"
+    },
+    {
+      "_key": "insights",
+      "label": "Insights",
+      "url": "/insights/"
+    },
+    {
+      "_key": "opportunities",
+      "label": "Opportunities",
+      "url": "/opportunities/"
+    },
+    {
+      "_key": "contact",
+      "label": "Contact",
+      "url": "/contact/"
+    }
+  ],
+  "navCta": {
+    "label": "Let’s talk",
+    "url": "/contact/"
+  },
+  "footer": {
+    "name": "Alexander Ringleb",
+    "line": "Miami · Hospitality · 40+ Years",
+    "navTitle": "Navigate",
+    "navLinks": [
+      {
+        "_key": "alexander-ringleb",
+        "label": "Alexander Ringleb",
+        "url": "/#about"
+      },
+      {
+        "_key": "cases",
+        "label": "Cases",
+        "url": "/#cases"
+      },
+      {
+        "_key": "press",
+        "label": "Press",
+        "url": "/press/"
+      },
+      {
+        "_key": "insights",
+        "label": "Insights",
+        "url": "/insights/"
+      },
+      {
+        "_key": "opportunities",
+        "label": "Opportunities",
+        "url": "/opportunities/"
+      },
+      {
+        "_key": "contact",
+        "label": "Contact",
+        "url": "/contact/"
+      }
+    ],
+    "oppTitle": "Opportunities",
+    "oppLinks": [
+      {
+        "_key": "opening-in-miami",
+        "label": "Opening in Miami",
+        "url": "/opportunities/"
+      },
+      {
+        "_key": "capital-partnerships",
+        "label": "Capital Partnerships",
+        "url": "/opportunities/"
+      },
+      {
+        "_key": "property-and-development",
+        "label": "Property and Development",
+        "url": "/opportunities/"
+      }
+    ],
+    "copyright": "© 2026 aringleb.com · All rights reserved.",
+    "sign": "Ringleb",
+    "cookieSettings": "Cookie settings"
+  }
+}

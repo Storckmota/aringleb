@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
-import { insightsPlugin } from './scripts/insights/vite-plugin.mjs';
+import { cmsPlugin } from './cms/build/vite-plugin.mjs';
 import { resolve } from 'node:path';
 
 /* Multi-page build. The home page kept its place at the root; Press,
@@ -9,7 +9,9 @@ import { resolve } from 'node:path';
    the home page. No framework, no router — the stack is unchanged, this is
    only the minimum Rollup needs to see the entries. */
 export default defineConfig(({mode}) => ({
-  plugins: [insightsPlugin({env: {...loadEnv(mode, process.cwd(), ''), ...process.env}})],
+  // Page content comes from the CMS (cms/), rendered into the HTML at build
+  // time; see cms/build/vite-plugin.mjs.
+  plugins: [cmsPlugin({env: {...loadEnv(mode, process.cwd(), ''), ...process.env}})],
   appType: 'mpa',
   build: {
     rollupOptions: {

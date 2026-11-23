@@ -1,0 +1,114 @@
+{
+  "seo": {
+    "title": "Opportunities · Alexander Ringleb",
+    "description": "Opening, backing or building a hospitality business in Miami, with a partner who has spent more than two decades inside the market.",
+    "ogTitle": "Opportunities · Alexander Ringleb",
+    "ogDescription": "Opening, backing or building a hospitality business in Miami, with a partner who has spent more than two decades inside the market.",
+    "ogImage": {
+      "src": "/assets/img/hero-alex-1000.webp",
+      "alt": ""
+    }
+  },
+  "header": {
+    "kicker": "Opportunities",
+    "title": [
+      {
+        "text": "Most investors get Miami wrong. "
+      },
+      {
+        "text": "Here’s why it costs them.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "dek": [
+      {
+        "text": "From the outside, Miami looks like an easy market to enter. From the inside, it punishes the details a spreadsheet never shows: the block, the concept, the operator, the timing. Get one wrong and the capital is gone before the doors open. "
+      },
+      {
+        "text": "This is the part you can’t Google.",
+        "marks": [
+          "strong"
+        ]
+      }
+    ]
+  },
+  "problem": {
+    "kicker": "The problem",
+    "title": "No local knowledge",
+    "body": "Miami’s market moves fast and punishes outsiders. Blocks that look right on paper fail in practice; corridors that look saturated are quietly rising. Reading that gap takes someone already inside the market."
+  },
+  "risk": {
+    "kicker": "The risk",
+    "title": "Wrong operator, wrong outcome",
+    "body": "A concept without operational discipline fails. A location without the right permits, vendors, and staff pipeline fails faster. What looks like a restaurant opportunity is usually an operations problem in disguise."
+  },
+  "solution": {
+    "kicker": "The solution",
+    "title": "A partner who’s already built it",
+    "body": "Alexander has worked in hospitality for more than 40 years, starting at eleven in his family’s restaurant in Austria. He has lived and worked in Miami since the early 2000s and has run Burgermeister since 2018. He knows which permits stall, which vendors deliver, and which blocks are about to turn."
+  },
+  "turn": {
+    "title": [
+      {
+        "text": "Don’t navigate "
+      },
+      {
+        "text": "Miami alone.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "paragraphs": [
+      {
+        "_key": "item-1",
+        "text": "Miami’s hospitality market is one of the strongest in the United States, and one of the most complex to navigate from the outside. Alexander has spent more than two decades in Miami building the relationships, operational knowledge, and local credibility that international investors need to move with confidence. He is not a consultant. He is a co-builder."
+      },
+      {
+        "_key": "item-2",
+        "text": "Living in Miami is one thing. Knowing how to do business here is another, and Alexander has spent more than twenty years on the second. He builds the rare kind of place that locals claim as their own and tourists go out of their way to find. That comes from relationships earned over decades with the contractors, vendors, and city people who decide whether a project ever opens, and it is why the community treats him as one of their own."
+      }
+    ]
+  },
+  "routes": [
+    {
+      "_key": "own",
+      "code": "Open",
+      "kind": "Operators",
+      "title": "Opening your own place in Miami",
+      "body": "Some people come to Miami to start a new chapter and want to run a restaurant or bar of their own. Alexander helps them choose the right neighborhood, shape a concept that fits it, and open with the contractors, vendors and staff a newcomer would take years to find. If you are relocating and already working with an attorney, he works alongside your legal team on the business side.",
+      "cta": {
+        "label": "Start a conversation",
+        "url": "/contact/"
+      }
+    },
+    {
+      "_key": "capital",
+      "code": "Invest",
+      "kind": "Capital partners",
+      "title": "Partnering with capital",
+      "body": "Some investors would rather not run the day to day. For them, Alexander looks hard at whether a project makes sense, who should operate it, and what it will really take to open. Every partnership is discussed individually. There is no standard package.",
+      "cta": {
+        "label": "Start a conversation",
+        "url": "/contact/"
+      }
+    },
+    {
+      "_key": "build",
+      "code": "Build",
+      "kind": "Property owners and developers",
+      "title": "The right operator for your space",
+      "body": "The right restaurant can define a building, and the wrong one can sit empty in a year. Alexander helps owners and developers find a concept and an operator that will still be open five years from now, and after more than twenty years in Miami he can usually tell which ones will not.",
+      "cta": {
+        "label": "Start a conversation",
+        "url": "/contact/"
+      }
+    }
+  ],
+  "note": {
+    "title": "Important",
+    "body": "Alexander is a hospitality operator and business partner. He is not an attorney, accountant or financial adviser, and nothing on this site is an offer to invest or a promise of any immigration outcome. Legal, immigration and tax questions belong with qualified professionals, and he is glad to work with yours."
+  }
+}

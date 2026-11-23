@@ -51,7 +51,7 @@ css/                       Estilos compartilhados e de artigos
 js/                        Interações, motion, Cases e Social
 assets/fonts/              Fontes locais Gamay
 assets/img/                Imagens otimizadas usadas pelo site
-scripts/insights/           Integração de artigos publicados no Sanity
+cms/                       CMS visual: schema, renderer, editor, Worker
 scripts/site-check.mjs      Verificação do build estático
 vite.config.js              Entradas multipágina e geração editorial
 ```
@@ -60,43 +60,32 @@ Materiais brutos, documentos da cliente, capturas de auditoria e arquivos de
 trabalho não pertencem ao repositório de produção. O diretório `assets/`
 contém somente arquivos carregados pelo site.
 
-## Press e Blog com Sanity
+## Conteúdo: Aringleb CMS
 
-Durante o build, o site consulta apenas artigos publicados no Sanity. Não há
-token de escrita no frontend ou no processo público de leitura. Os artigos são
-inseridos abaixo da cobertura externa em `/press/` e cada artigo recebe uma
-rota em `/press/<slug>/`.
+Todo o texto, as imagens, os links, o menu, o rodapé, o SEO e o rastreamento
+das cinco páginas vêm do CMS visual em `cms/` (documentação em
+[cms/README.md](cms/README.md)). Os arquivos HTML são os templates: mantêm a
+marcação aprovada e marcam os pontos editáveis com atributos `data-cms-*`.
+Durante o build, `cms/build/vite-plugin.mjs` renderiza o conteúdo publicado
+dentro do HTML (SEO e visitantes sem JavaScript recebem a página completa) e
+remove todo o vocabulário do editor.
 
-Variáveis públicas aceitas no build:
+- `CMS_API_URL` definido → usa a publicação atual do CMS; se o CMS falhar ou
+  o conteúdo for inválido, o build falha e a Netlify mantém o deploy anterior.
+- Sem `CMS_API_URL` → usa `cms/content/*.json` (conteúdo migrado da produção).
 
-```text
-SANITY_PROJECT_ID
-SANITY_DATASET
-SANITY_API_VERSION
-SITE_ORIGIN
-```
+O conteúdo migrado foi extraído da versão publicada em 2026-11-23
+(`cms/migration/production/`), que estava à frente deste repositório.
+`npm run check:parity` compara o build com esse snapshot.
 
-Consulte `.env.example`. Segredos como `SANITY_WRITE_TOKEN`, chaves da OpenAI,
-tokens do Instagram e Deploy Hooks pertencem ao backend do CMS, nunca a este
-repositório ou ao bundle do navegador.
+## Deploy na Netlify
 
-Se o Sanity estiver indisponível ou retornar um artigo inválido, o build falha
-em vez de publicar uma listagem vazia.
+O site é servido pela Netlify (`netlify.toml`):
 
-## Deploy na Vercel
-
-Configuração esperada:
-
-- Framework preset: Vite;
-- Install command: `npm ci`;
-- Build command: `npm run build`;
-- Output directory: `dist`;
-- Node.js: 20 ou superior;
-- variáveis públicas conforme `.env.example`.
-
-Após a publicação de um artigo no CMS, a Function server-side do CMS pode
-acionar o Deploy Hook deste projeto. O hook e as credenciais não são expostos
-ao site.
+- Build command: `npm run build`; publish directory: `dist`; Node 22;
+- variável `CMS_API_URL` com o endereço do Worker do CMS;
+- um Build Hook cuja URL fica como segredo `DEPLOY_HOOK_URL` no Worker; o CMS
+  o chama uma vez a cada publicação.
 
 ## Regras de manutenção
 

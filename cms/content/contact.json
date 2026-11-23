@@ -1,0 +1,64 @@
+{
+  "seo": {
+    "title": "Contact · Alexander Ringleb",
+    "description": "Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida.",
+    "ogTitle": "Contact · Alexander Ringleb",
+    "ogDescription": "Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida.",
+    "ogImage": {
+      "src": "/assets/img/hero-alex-1000.webp",
+      "alt": ""
+    }
+  },
+  "header": {
+    "kicker": "Get in Touch",
+    "title": [
+      {
+        "text": "Ready to build "
+      },
+      {
+        "text": "in Miami?",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "dek": "Whether you’re an investor exploring Miami, a hospitality group looking for an operator, a media outlet seeking a source, or an entrepreneur ready to build. This is where it starts."
+  },
+  "email": "alex@aringleb.com",
+  "location": "Miami, Florida",
+  "form": {
+    "firstName": "First Name",
+    "firstNamePlaceholder": "John",
+    "lastName": "Last Name",
+    "lastNamePlaceholder": "Smith",
+    "email": "Email",
+    "emailPlaceholder": "john@firm.com",
+    "reason": "Reason for reaching out",
+    "reasonPlaceholder": "Select",
+    "reasons": [
+      {
+        "_key": "opening-a-business-in-miami",
+        "text": "Opening a business in Miami"
+      },
+      {
+        "_key": "capital-partnership",
+        "text": "Capital partnership"
+      },
+      {
+        "_key": "property-or-development",
+        "text": "Property or development"
+      },
+      {
+        "_key": "media-or-press",
+        "text": "Media or press"
+      },
+      {
+        "_key": "something-else",
+        "text": "Something else"
+      }
+    ],
+    "message": "Message",
+    "messagePlaceholder": "Tell me what you have in mind...",
+    "submit": "Let’s talk"
+  }
+}

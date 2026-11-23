@@ -1,0 +1,49 @@
+/* Consent banner: a quiet card in the site's own paper and pine, using the
+   two existing button styles. It never covers the header and leaves the
+   page usable behind it. */
+.consent {
+  position: fixed;
+  z-index: 90;
+  left: var(--mx-page, 20px);
+  right: var(--mx-page, 20px);
+  bottom: 20px;
+  max-width: 520px;
+  margin-left: auto;
+  padding: 22px 24px 24px;
+  background: var(--surface, #f5f6f3);
+  color: var(--text, #1b1d1b);
+  border: 1px solid var(--rule, rgba(25, 29, 26, .16));
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(16, 41, 31, .18);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+.consent-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--pine, #0b4a32);
+}
+.consent-body { margin: 0 0 18px; color: var(--text-muted, rgba(27, 29, 27, .78)); }
+.consent-body a { color: var(--pine, #0b4a32); text-decoration: underline; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.consent-actions .btn-solid, .consent-actions .btn-outline { min-height: 46px; cursor: pointer; font: inherit; font-size: .8125rem; }
+.consent-actions .btn-outline { background: transparent; color: var(--pine, #0b4a32); }
+
+.footer-cookie {
+  margin-left: .9em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.footer-cookie[hidden] { display: none; }
+
+@media (max-width: 620px) {
+  .consent { left: 12px; right: 12px; bottom: 12px; padding: 18px; }
+  .consent-actions > * { flex: 1 1 auto; }
+  .footer-cookie { display: inline-block; margin: .5em 0 0; }
+}

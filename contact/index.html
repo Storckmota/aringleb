@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact · Alexander Ringleb</title>
-<meta name="description" content="Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida.">
-<meta property="og:title" content="Contact &middot; Alexander Ringleb">
-<meta property="og:description" content="Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida.">
-<meta property="og:image" content="/assets/img/hero-alex-1000.webp">
+<title data-cms="seo.title">Contact · Alexander Ringleb</title>
+<meta name="description" content="Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida." data-cms-attr="content:{seo.description}">
+<meta property="og:title" content="Contact &middot; Alexander Ringleb" data-cms-attr="content:{seo.ogTitle}">
+<meta property="og:description" content="Reach Alexander Ringleb about investment partnerships, restaurant operations, consulting, or press in Miami and South Florida." data-cms-attr="content:{seo.ogDescription}">
+<meta property="og:image" content="/assets/img/hero-alex-1000.webp" data-cms-if="seo.ogImage" data-cms-attr="content:{seo.ogImage}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f5f0'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-weight='700' font-size='34' fill='%230d2a1b' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/GamayEditorialBlack.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/GamayRegular.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,21 +34,17 @@
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.1 6.3 12.4 6.6 12.7a.55.55 0 0 0 .82 0C12.7 21.4 19 14.1 19 9a7 7 0 0 0-7-7m0 9.8A2.8 2.8 0 1 1 14.8 9 2.8 2.8 0 0 1 12 11.8"/></symbol>
 </svg>
 
-<a class="skip-link" href="#page-main">Skip to content</a>
+<a class="skip-link" href="#page-main" data-cms="site.skipLink">Skip to content</a>
 
 <header class="site-head" id="site-head">
   <a class="monogram" href="/" aria-label="Alexander Ringleb — home">A&#8202;&mdash;&#8202;R</a>
 
   <div class="nav-panel" id="site-nav">
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/#about">About</a>
-      <a href="/press/">Press</a>
-      <a href="/insights/">Insights</a>
-      <a href="/opportunities/">Opportunities</a>
-      <a href="/contact/" aria-current="page">Contact</a>
+    <nav class="site-nav" aria-label="Primary" data-cms-list="site.nav">
+      <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}" data-cms-current="url"></a></template>
     </nav>
 
-    <ul class="social-row social-row--sheet" aria-label="Social profiles">
+    <ul class="social-row social-row--sheet" aria-label="Social profiles" data-cms-social>
       <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -57,14 +53,14 @@
   </div>
 
   <div class="head-right">
-    <ul class="social-row social-row--head" aria-label="Social profiles">
+    <ul class="social-row social-row--head" aria-label="Social profiles" data-cms-social>
       <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-youtube"></use></svg></span></li>
     </ul>
 
-    <a class="nav-pill" id="nav-talk" href="/contact/">Let&rsquo;s talk</a>
+    <a class="nav-pill" id="nav-talk" href="/contact/" data-cms="site.navCta.label" data-cms-attr="href:{site.navCta.url}">Let&rsquo;s talk</a>
 
     <button class="nav-toggle" id="nav-toggle" type="button"
             aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
@@ -78,10 +74,10 @@
   <header class="page-open page-open--two page-open--bare">
     <div class="wrap page-open-in">
       <div class="page-open-say">
-        <p class="page-kicker">Get in Touch</p>
-        <h1 class="page-title title-pine">Ready to build <em>in Miami?</em></h1>
+        <p class="page-kicker" data-cms="header.kicker">Get in Touch</p>
+        <h1 class="page-title title-pine" data-cms="header.title">Ready to build <em>in Miami?</em></h1>
       </div>
-      <p class="page-open-dek">Whether you&rsquo;re an investor exploring Miami, a hospitality group looking for an operator, a media outlet seeking a source, or an entrepreneur ready to build. This is where it starts.</p>
+      <p class="page-open-dek" data-cms="header.dek">Whether you&rsquo;re an investor exploring Miami, a hospitality group looking for an operator, a media outlet seeking a source, or an entrepreneur ready to build. This is where it starts.</p>
     </div>
   </header>
   <section class="sec contact-sec" aria-label="Contact">
@@ -90,14 +86,14 @@
         <ul class="contact-marks">
           <li>
             <span class="mark" aria-hidden="true"><svg focusable="false"><use href="#i-mail"></use></svg></span>
-            <a href="mailto:alex@aringleb.com"><span class="sr-only">Email: </span>alex@aringleb.com</a>
+            <a href="mailto:alex@aringleb.com" data-cms="email" data-cms-attr="href:mailto:{email}"><span class="sr-only" data-cms-keep="before">Email: </span>alex@aringleb.com</a>
           </li>
           <li>
             <span class="mark" aria-hidden="true"><svg focusable="false"><use href="#i-pin"></use></svg></span>
-            <span><span class="sr-only">Location: </span>Miami, Florida</span>
+            <span data-cms="location"><span class="sr-only" data-cms-keep="before">Location: </span>Miami, Florida</span>
           </li>
           <li class="contact-marks-social">
-            <ul class="social-row" aria-label="Social profiles">
+            <ul class="social-row" aria-label="Social profiles" data-cms-social>
               <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
               <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
               <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -111,24 +107,19 @@
         <input type="hidden" name="form-name" value="contact">
         <p class="form-hp"><label>Don&rsquo;t fill this out: <input name="bot-field"></label></p>
         <div class="form-row">
-          <div class="form-field"><label class="form-label" for="f-first">First Name</label><input class="form-input" id="f-first" type="text" name="first-name" placeholder="John" required></div>
-          <div class="form-field"><label class="form-label" for="f-last">Last Name</label><input class="form-input" id="f-last" type="text" name="last-name" placeholder="Smith" required></div>
+          <div class="form-field"><label class="form-label" for="f-first" data-cms="form.firstName">First Name</label><input class="form-input" id="f-first" type="text" name="first-name" placeholder="John" required data-cms-attr="placeholder:{form.firstNamePlaceholder}"></div>
+          <div class="form-field"><label class="form-label" for="f-last" data-cms="form.lastName">Last Name</label><input class="form-input" id="f-last" type="text" name="last-name" placeholder="Smith" required data-cms-attr="placeholder:{form.lastNamePlaceholder}"></div>
         </div>
-        <div class="form-field"><label class="form-label" for="f-email">Email</label><input class="form-input" id="f-email" type="email" name="email" placeholder="john@firm.com" required></div>
+        <div class="form-field"><label class="form-label" for="f-email" data-cms="form.email">Email</label><input class="form-input" id="f-email" type="email" name="email" placeholder="john@firm.com" required data-cms-attr="placeholder:{form.emailPlaceholder}"></div>
         <div class="form-field">
-          <label class="form-label" for="f-reason">Reason for reaching out</label>
-          <select class="form-input form-select" id="f-reason" name="reason" required>
-            <option value="">Select</option>
-            <option>E-2 Visa Investment</option>
-            <option>EB-5 Visa Investment</option>
-            <option>Investment Partnership</option>
-            <option>Restaurant Operations / Consulting</option>
-            <option>Media / Press Inquiry</option>
-            <option>General Inquiry</option>
+          <label class="form-label" for="f-reason" data-cms="form.reason">Reason for reaching out</label>
+          <select class="form-input form-select" id="f-reason" name="reason" required data-cms-list="form.reasons">
+            <option value="" data-cms="form.reasonPlaceholder">Select</option>
+            <template data-cms-template><option data-cms="text"></option></template>
           </select>
         </div>
-        <div class="form-field"><label class="form-label" for="f-msg">Message</label><textarea class="form-input form-ta" id="f-msg" name="message" placeholder="Tell me what you have in mind..."></textarea></div>
-        <button type="submit" class="form-btn">Let&rsquo;s talk&ensp;<span class="arr">&rarr;</span></button>
+        <div class="form-field"><label class="form-label" for="f-msg" data-cms="form.message">Message</label><textarea class="form-input form-ta" id="f-msg" name="message" placeholder="Tell me what you have in mind..." data-cms-attr="placeholder:{form.messagePlaceholder}"></textarea></div>
+        <button type="submit" class="form-btn" data-cms="form.submit" data-cms-suffix="&ensp;">Let&rsquo;s talk&ensp;<span class="arr" data-cms-keep>&rarr;</span></button>
       </form>
     </div>
   </section>
@@ -140,29 +131,21 @@
     <div class="footer-top">
       <div class="footer-id">
         <a class="monogram footer-mono" href="/" aria-label="Alexander Ringleb — home">A&#8202;&mdash;&#8202;R</a>
-        <p class="footer-name">Alexander Ringleb</p>
-        <p class="footer-line">Miami &middot; Hospitality &middot; 35+ Years</p>
+        <p class="footer-name" data-cms="site.footer.name">Alexander Ringleb</p>
+        <p class="footer-line" data-cms="site.footer.line">Miami &middot; Hospitality &middot; 40+ Years</p>
       </div>
-      <nav class="footer-col" aria-label="Navigate">
-        <p class="footer-ch">Navigate</p>
-        <a href="/#about">Alexander Ringleb</a>
-        <a href="/#cases">Cases</a>
-        <a href="/press/">Press</a>
-        <a href="/insights/">Insights</a>
-        <a href="/opportunities/">Opportunities</a>
-        <a href="/contact/">Contact</a>
+      <nav class="footer-col" aria-label="Navigate" data-cms-attr="aria-label:{site.footer.navTitle}" data-cms-list="site.footer.navLinks">
+        <p class="footer-ch" data-cms="site.footer.navTitle">Navigate</p>
+        <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}"></a></template>
       </nav>
-      <nav class="footer-col" aria-label="Opportunities">
-        <p class="footer-ch">Opportunities</p>
-        <a href="/opportunities/">E-2 Investment Ventures</a>
-        <a href="/opportunities/">EB-5 Investment Ventures</a>
-        <a href="/contact/">Restaurant Partnerships</a>
-        <a href="/contact/">Consulting &amp; Advisory</a>
+      <nav class="footer-col" aria-label="Opportunities" data-cms-attr="aria-label:{site.footer.oppTitle}" data-cms-list="site.footer.oppLinks">
+        <p class="footer-ch" data-cms="site.footer.oppTitle">Opportunities</p>
+        <template data-cms-template><a data-cms="label" data-cms-attr="href:{url}"></a></template>
       </nav>
     </div>
     <div class="footer-base">
-      <span>&copy; 2026 aringleb.com &middot; All rights reserved.</span>
-      <ul class="social-row footer-soc" aria-label="Social profiles">
+      <span data-cms="site.footer.copyright">&copy; 2026 aringleb.com &middot; All rights reserved.<button type="button" class="footer-cookie" data-cms-keep data-cms-if="$tracking" data-consent-open hidden><span data-cms="site.footer.cookieSettings">Cookie settings</span></button></span>
+      <ul class="social-row footer-soc" aria-label="Social profiles" data-cms-social>
       <li><a href="https://instagram.com/iamalexander.r" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></a></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-twitter"></use></svg></span></li>
       <li><span class="social-pending" aria-hidden="true"><svg focusable="false"><use href="#i-facebook"></use></svg></span></li>
@@ -170,7 +153,7 @@
     </ul>
     </div>
   </div>
-  <p class="footer-sign" aria-hidden="true">Ringleb</p>
+  <p class="footer-sign" aria-hidden="true" data-cms="site.footer.sign">Ringleb</p>
 </footer>
 
 

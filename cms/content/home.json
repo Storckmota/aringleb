@@ -1,0 +1,615 @@
+{
+  "seo": {
+    "title": "Alexander Ringleb · Miami Hospitality Operator & Partner",
+    "description": "Alexander Ringleb is a Miami-based hospitality operator, restaurant builder, and strategic partner for international investors entering the South Florida market. Burgermeister, The Office Delray, Europa Deli and Vice Lounge.",
+    "ogTitle": "Alexander Ringleb · Miami Hospitality Operator & Partner",
+    "ogDescription": "Over 40 years in hospitality. Your edge in the Miami market. For investors & partners in South Florida.",
+    "ogImage": {
+      "src": "/assets/img/hero-ringleb-1400.webp",
+      "alt": ""
+    }
+  },
+  "preloader": {
+    "word": "Hospitality"
+  },
+  "hero": {
+    "headline1": [
+      {
+        "text": "Built in hospitality."
+      }
+    ],
+    "headline2": [
+      {
+        "text": "Proven in "
+      },
+      {
+        "text": "Miami.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "name": "Alexander Ringleb",
+    "image": {
+      "src": "/assets/img/hero-ringleb-1400.webp",
+      "alt": "Alexander Ringleb seated in a black shirt in front of shelves of records",
+      "width": 1400,
+      "height": 1396,
+      "srcset": [
+        [
+          "/assets/img/hero-ringleb-800.webp",
+          800
+        ],
+        [
+          "/assets/img/hero-ringleb-1400.webp",
+          1400
+        ],
+        [
+          "/assets/img/hero-ringleb-2200.webp",
+          2200
+        ]
+      ],
+      "avif": [
+        [
+          "/assets/img/hero-ringleb-800.avif",
+          800
+        ],
+        [
+          "/assets/img/hero-ringleb-1400.avif",
+          1400
+        ],
+        [
+          "/assets/img/hero-ringleb-2200.avif",
+          2200
+        ]
+      ]
+    },
+    "cta": {
+      "label": "Let’s talk",
+      "url": "/contact/"
+    }
+  },
+  "career": [
+    {
+      "_key": "burgermeister-miami",
+      "text": "Burgermeister, Miami"
+    },
+    {
+      "_key": "the-office-delray-beach",
+      "text": "The Office, Delray Beach"
+    },
+    {
+      "_key": "balthazar-new-york",
+      "text": "Balthazar, New York"
+    },
+    {
+      "_key": "wolfgang-s-beverly-hills",
+      "text": "Wolfgang’s, Beverly Hills"
+    },
+    {
+      "_key": "casa-tua-miami-beach",
+      "text": "Casa Tua, Miami Beach"
+    },
+    {
+      "_key": "devito-miami-beach",
+      "text": "Devito, Miami Beach"
+    },
+    {
+      "_key": "casa-casuarina-miami-beach",
+      "text": "Casa Casuarina, Miami Beach"
+    },
+    {
+      "_key": "vice-lounge-miami",
+      "text": "Vice Lounge, Miami"
+    },
+    {
+      "_key": "europa-deli-miami-beach",
+      "text": "Europa Deli, Miami Beach"
+    }
+  ],
+  "about": {
+    "kicker": "About",
+    "title": [
+      {
+        "text": "The operator investors "
+      },
+      {
+        "text": "trust in Miami.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "image": {
+      "src": "/assets/img/DSC_4157-1400.webp",
+      "alt": "Alexander Ringleb in one of the rooms he operates in Miami",
+      "width": 1400,
+      "height": 2100,
+      "srcset": [
+        [
+          "/assets/img/DSC_4157-800.webp",
+          800
+        ],
+        [
+          "/assets/img/DSC_4157-1400.webp",
+          1400
+        ],
+        [
+          "/assets/img/DSC_4157-2000.webp",
+          2000
+        ]
+      ]
+    },
+    "paragraphs": [
+      {
+        "_key": "item-1",
+        "text": [
+          {
+            "text": "Born in "
+          },
+          {
+            "text": "Bochum, Germany",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", Alexander grew up watching his aunt run her restaurant in Austria with grace and intention. The rhythm of a full room imprinted on him before he had words for it. Hospitality wasn’t a career choice. It was already in the room."
+          }
+        ]
+      },
+      {
+        "_key": "item-2",
+        "text": [
+          {
+            "text": "He formalized his craft at "
+          },
+          {
+            "text": "culinary school in Germany",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", trained at the Holiday Inn, then took his talent to "
+          },
+          {
+            "text": "Aruba",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " and the United States, rising from server to "
+          },
+          {
+            "text": "General Manager",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " at "
+          },
+          {
+            "text": "Balthazar",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " in New York, "
+          },
+          {
+            "text": "Wolfgang’s Steakhouse",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " in Beverly Hills, "
+          },
+          {
+            "text": "Casa Tua",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " in Miami Beach, and the "
+          },
+          {
+            "text": "Versace Mansion",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", where he served as "
+          },
+          {
+            "text": "Director of Operations",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "_key": "item-3",
+        "text": [
+          {
+            "text": "Few people understand Miami the way Alexander does. He has lived through its boom cycles and slow seasons, watched neighborhoods transform, and learned to read the city’s rhythms before the market catches on. He knows which corridors are rising, and which ones aren’t."
+          }
+        ]
+      },
+      {
+        "_key": "item-4",
+        "text": [
+          {
+            "text": "His network of "
+          },
+          {
+            "text": "general contractors, vendors, city officials, and expediters",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": " gives every project a decisive edge, from the first permit to opening night. He is genuinely embedded in the "
+          },
+          {
+            "text": "Miami community",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", known for charitable involvement and showing up for the people of this city."
+          }
+        ]
+      }
+    ],
+    "cta": {
+      "label": "Let’s talk",
+      "url": "/contact/"
+    }
+  },
+  "quote": {
+    "text": "The best operators don’t just run restaurants. They shape how people experience a city.",
+    "by": "Alexander Ringleb"
+  },
+  "cases": {
+    "kicker": "Cases",
+    "title": [
+      {
+        "text": "The record, house "
+      },
+      {
+        "text": "by house.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "lede": "Four houses in South Florida. Two of them are set out in full here: one built from nothing into one of Miami’s most recognized brands, one that has held Atlantic Avenue for seventeen years.",
+    "marks": [
+      {
+        "_key": "burgermeister",
+        "name": [
+          {
+            "text": "Burgermeister"
+          }
+        ],
+        "place": "Brickell & South Beach, Miami",
+        "opens": "burgermeister"
+      },
+      {
+        "_key": "the-office-delray",
+        "name": [
+          {
+            "text": "The Office\nDelray"
+          }
+        ],
+        "place": "Atlantic Avenue, Delray Beach",
+        "opens": "the-office"
+      },
+      {
+        "_key": "europa-deli",
+        "name": [
+          {
+            "text": "Europa Deli"
+          }
+        ],
+        "place": "Miami Beach",
+        "opens": ""
+      },
+      {
+        "_key": "vice-lounge",
+        "name": [
+          {
+            "text": "Vice Lounge"
+          }
+        ],
+        "place": "Miami",
+        "opens": ""
+      }
+    ]
+  },
+  "burgermeister": {
+    "word": "BURGERMEISTER",
+    "kicker": "01 · Burgermeister Miami",
+    "titleMain": "Built from nothing.",
+    "titleEm": "Now one of Miami’s most recognized brands.",
+    "leadImage": {
+      "src": "/assets/img/DSC_4159-1400.webp",
+      "alt": "Alexander Ringleb, arms crossed, in the Burgermeister dining room",
+      "width": 1400,
+      "height": 1916,
+      "srcset": [
+        [
+          "/assets/img/DSC_4159-800.webp",
+          800
+        ],
+        [
+          "/assets/img/DSC_4159-1400.webp",
+          1400
+        ],
+        [
+          "/assets/img/DSC_4159-2000.webp",
+          2000
+        ]
+      ]
+    },
+    "paragraphs": [
+      {
+        "_key": "item-1",
+        "text": [
+          {
+            "text": "Burgermeister started with one conviction: that a burger could be genuinely great. "
+          },
+          {
+            "text": "Built from scratch with limited funds",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", it became one of Miami’s highest-rated restaurant concepts, earning national attention for its quality, consistency, and character."
+          }
+        ]
+      },
+      {
+        "_key": "item-2",
+        "text": [
+          {
+            "text": "With locations in "
+          },
+          {
+            "text": "Brickell and South Beach",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", Burgermeister is the clearest proof of what Alexander delivers: a concept taken from nothing to remarkable, in one of the world’s most competitive markets."
+          }
+        ]
+      },
+      {
+        "_key": "item-3",
+        "text": [
+          {
+            "text": "From menu to interior design, staff culture to neighborhood positioning. Every element was his. "
+          },
+          {
+            "text": "Not a franchise. An original.",
+            "marks": [
+              "strong"
+            ]
+          }
+        ]
+      }
+    ],
+    "wideImage": {
+      "src": "/assets/img/case-bm-room-1200.webp",
+      "alt": "Alexander Ringleb standing in the open kitchen and dining room, under the house neon",
+      "width": 1200,
+      "height": 1010,
+      "srcset": [
+        [
+          "/assets/img/case-bm-room-700.webp",
+          700
+        ],
+        [
+          "/assets/img/case-bm-room-1200.webp",
+          1200
+        ]
+      ]
+    },
+    "tallImage": {
+      "src": "/assets/img/case-bm-work-900.webp",
+      "alt": "A cook finishing a plated burger on the long table during service",
+      "width": 900,
+      "height": 1241,
+      "srcset": [
+        [
+          "/assets/img/case-bm-work-600.webp",
+          600
+        ],
+        [
+          "/assets/img/case-bm-work-900.webp",
+          900
+        ]
+      ]
+    },
+    "stats": [
+      {
+        "_key": "miami-locations",
+        "label": "Miami Locations",
+        "value": "2"
+      },
+      {
+        "_key": "founded",
+        "label": "Founded",
+        "value": "2018"
+      },
+      {
+        "_key": "google-rating",
+        "label": "Google Rating",
+        "value": "4.7★"
+      }
+    ],
+    "awardsTitle": "Recognition",
+    "awards": [
+      {
+        "_key": "miami-herald",
+        "text": "Miami Herald"
+      },
+      {
+        "_key": "wsvn-deco-drive",
+        "text": "WSVN Deco Drive"
+      },
+      {
+        "_key": "haute-living-feature",
+        "text": "Haute Living Feature"
+      },
+      {
+        "_key": "voyagemia-cover-story",
+        "text": "VoyageMIA Cover Story"
+      },
+      {
+        "_key": "sobewff-official-personality",
+        "text": "SOBEWFF Official Personality"
+      },
+      {
+        "_key": "miami-new-times",
+        "text": "Miami New Times"
+      },
+      {
+        "_key": "biscayne-times",
+        "text": "Biscayne Times"
+      },
+      {
+        "_key": "burger-beast-podcast",
+        "text": "Burger Beast Podcast"
+      },
+      {
+        "_key": "south-florida-s-best-burger",
+        "text": "South Florida’s Best Burger"
+      }
+    ],
+    "cta": {
+      "label": "Visit burgermeistermiami.com",
+      "url": "https://burgermeistermiami.com/"
+    }
+  },
+  "theOffice": {
+    "kicker": "02 · The Office Delray",
+    "title": [
+      {
+        "text": "17 years. "
+      },
+      {
+        "text": "Still the one people come back to.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "leadImage": {
+      "src": "/assets/img/alex-service-900.webp",
+      "alt": "Alexander Ringleb pouring the top of a champagne tower during an evening service",
+      "width": 900,
+      "height": 1101,
+      "srcset": [
+        [
+          "/assets/img/alex-service-600.webp",
+          600
+        ],
+        [
+          "/assets/img/alex-service-900.webp",
+          900
+        ]
+      ]
+    },
+    "paragraphs": [
+      {
+        "_key": "item-1",
+        "text": [
+          {
+            "text": "The Office Delray is a cornerstone of Atlantic Avenue, one of South Florida’s most vibrant dining corridors. For "
+          },
+          {
+            "text": "17 years",
+            "marks": [
+              "strong"
+            ]
+          },
+          {
+            "text": ", it has outlasted trends, survived cycles, and earned the kind of loyalty you can’t manufacture."
+          }
+        ]
+      },
+      {
+        "_key": "item-2",
+        "text": [
+          {
+            "text": "Most restaurants don’t survive their third year. The Office has thrived for nearly two decades. That is not luck. It is the result of the right concept, the right market, and the right operator. "
+          },
+          {
+            "text": "It compounds in value over time.",
+            "marks": [
+              "strong"
+            ]
+          }
+        ]
+      },
+      {
+        "_key": "item-3",
+        "text": [
+          {
+            "text": "Today Alexander is its Managing Partner, invited in by the family that has owned The Office since it opened, to help carry what they built into its next chapter."
+          }
+        ]
+      }
+    ],
+    "wideImage": {
+      "src": "/assets/img/office-team-1400.webp",
+      "alt": "The Office Delray floor team, in shirts reading The Office Delray, Atlantic Ave, FL",
+      "width": 1400,
+      "height": 933,
+      "srcset": [
+        [
+          "/assets/img/office-team-800.webp",
+          800
+        ],
+        [
+          "/assets/img/office-team-1400.webp",
+          1400
+        ]
+      ]
+    }
+  },
+  "social": {
+    "kicker": "Social media",
+    "title": [
+      {
+        "text": "Miami through an "
+      },
+      {
+        "text": "operator’s eyes.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "cta": {
+      "label": "View all Insights",
+      "url": "/insights/"
+    }
+  }
+}

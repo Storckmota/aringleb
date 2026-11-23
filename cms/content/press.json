@@ -1,0 +1,194 @@
+{
+  "seo": {
+    "title": "Press · Alexander Ringleb",
+    "description": "Features, profiles and coverage of Alexander Ringleb across Miami and South Florida hospitality media.",
+    "ogTitle": "Press · Alexander Ringleb",
+    "ogDescription": "Features, profiles and coverage of Alexander Ringleb across Miami and South Florida hospitality media.",
+    "ogImage": {
+      "src": "/assets/img/hero-alex-1000.webp",
+      "alt": ""
+    }
+  },
+  "header": {
+    "kicker": "Media & Press",
+    "title": [
+      {
+        "text": "Recognized by "
+      },
+      {
+        "text": "the industry.",
+        "marks": [
+          "em"
+        ]
+      }
+    ]
+  },
+  "coverageKicker": "External coverage",
+  "lead": [
+    {
+      "_key": "miami-herald",
+      "badge": "Coverage",
+      "publication": "Miami Herald",
+      "description": "Burgermeister featured in the Miami Herald’s report on how weight loss drugs are changing the way Miami dines out, May 2026, with pickup by AOL and the Herald’s social channels.",
+      "image": null,
+      "plate": [
+        {
+          "text": "Miami\nHerald"
+        }
+      ],
+      "url": "https://www.miamiherald.com/miami-com/restaurants/article315656430.html",
+      "ctaLabel": "Read the article",
+      "staticLabel": ""
+    },
+    {
+      "_key": "wsvn-7news-deco-drive",
+      "badge": "Television",
+      "publication": "WSVN 7News, Deco Drive",
+      "description": "Alexander joined Belkys Nerey on Bite with Belkys to make The Bavarian, Burgermeister’s Oktoberfest burger, October 2025.",
+      "image": null,
+      "plate": [
+        {
+          "text": "WSVN\nDeco Drive"
+        }
+      ],
+      "url": "https://wsvn.com/entertainment/bite-with-belkys/the-bavarian-burgermeister-miami/",
+      "ctaLabel": "Watch the segment",
+      "staticLabel": ""
+    },
+    {
+      "_key": "resident-magazine",
+      "badge": "Coverage",
+      "publication": "Resident Magazine",
+      "description": "The Office Delray’s new chapter, with a fresh design and a reimagined menu built in collaboration with Alexander as culinary partner, September 2025.",
+      "image": null,
+      "plate": [
+        {
+          "text": "Resident\nMagazine"
+        }
+      ],
+      "url": "https://resident.com/food-and-drink/2025/09/28/the-office-delray-ushers-in-a-new-era-with-fresh-design-refined-menu-and-next-generation-leadership",
+      "ctaLabel": "Read the article",
+      "staticLabel": ""
+    },
+    {
+      "_key": "community-news-disco-george",
+      "badge": "Interview",
+      "publication": "Community News, Disco George",
+      "description": "Alexander talks with host George Gonzalez about Burgermeister’s rise in Brickell and South Beach, July 2025.",
+      "image": null,
+      "plate": [
+        {
+          "text": "CNEWS\nTV"
+        }
+      ],
+      "url": "https://communitynewspapers.com/videos-2/disco-george-alexander-ringleb-talks-burgermeisters-rise-in-brickell-south-beach",
+      "ctaLabel": "Watch the interview",
+      "staticLabel": ""
+    },
+    {
+      "_key": "voyagemia",
+      "badge": "Feature",
+      "publication": "VoyageMIA",
+      "description": "Full feature interview covering the Burgermeister origin story, building a brand from nothing alongside his wife Fernanda, surviving COVID, and the resilience behind more than 40 years in hospitality.",
+      "image": {
+        "src": "/assets/img/press-voyagemia-420.webp",
+        "alt": "VoyageMIA feature on Alexander Ringleb",
+        "width": 420,
+        "height": 420
+      },
+      "plate": [],
+      "url": "https://voyagemia.com/interview/hidden-gems-meet-alexander-ringleb-of-burgermeister/",
+      "ctaLabel": "Read the feature",
+      "staticLabel": ""
+    },
+    {
+      "_key": "miami-new-times",
+      "badge": "Coverage",
+      "publication": "Miami New Times",
+      "description": "Coverage of Burgermeister in Brickell, including the launch of the Crispy Pollo Sandwich, with Alexander quoted as founder.",
+      "image": {
+        "src": "/assets/img/press-mnt-420.webp",
+        "alt": "Miami New Times coverage of Alexander Ringleb",
+        "width": 420,
+        "height": 420
+      },
+      "plate": [],
+      "url": "https://www.miaminewtimes.com/restaurants/burgermeister-in-brickell-launches-new-crispy-chicken-sandwich-21001533",
+      "ctaLabel": "Read the article",
+      "staticLabel": ""
+    },
+    {
+      "_key": "burger-beast-podcast",
+      "badge": "Podcast",
+      "publication": "Burger Beast Podcast",
+      "description": "Featured on South Florida’s premier food podcast, discussing his background, the Burgermeister story, and his passion for the burger craft.",
+      "image": null,
+      "plate": [
+        {
+          "text": "Burger Beast\nPodcast"
+        }
+      ],
+      "url": "https://open.spotify.com/episode/3PBGTqzqEtmsxb9HmYlWom",
+      "ctaLabel": "Listen on Spotify",
+      "staticLabel": ""
+    }
+  ],
+  "moreLabel": "More coverage",
+  "more": [
+    {
+      "_key": "sobewff",
+      "badge": "Official profile",
+      "publication": "SOBEWFF",
+      "description": "Official personality profile at South Beach Wine and Food Festival. Recognized as a beloved community businessman and hospitality leader with deep roots in the industry.",
+      "image": {
+        "src": "/assets/img/press-sobewff-420.webp",
+        "alt": "Alexander Ringleb at the South Beach Wine and Food Festival",
+        "width": 420,
+        "height": 420
+      },
+      "plate": [],
+      "url": "",
+      "ctaLabel": "Read the article",
+      "staticLabel": "Festival profile"
+    },
+    {
+      "_key": "haute-living",
+      "badge": "Magazine",
+      "publication": "Haute Living",
+      "description": "Featured as Managing Partner and Miami hospitality figure, with his philosophy on community, service, and creating environments that feel like home to every guest.",
+      "image": null,
+      "plate": [
+        {
+          "text": "Haute\nLiving"
+        }
+      ],
+      "url": "",
+      "ctaLabel": "Read the article",
+      "staticLabel": "Print feature"
+    },
+    {
+      "_key": "biscayne-times",
+      "badge": "Coverage",
+      "publication": "Biscayne Times",
+      "description": "Named Burgermeister a premier destination for gourmet burgers in South Florida, recognized for its innovative approach to elevating the classic American burger.",
+      "image": null,
+      "plate": [
+        {
+          "text": "Biscayne\nTimes"
+        }
+      ],
+      "url": "",
+      "ctaLabel": "Read the article",
+      "staticLabel": "Print coverage"
+    }
+  ],
+  "blog": {
+    "kicker": "Blog",
+    "title": "Notes & perspectives.",
+    "empty": "No published articles yet."
+  },
+  "back": {
+    "label": "Let’s talk",
+    "url": "/contact/"
+  }
+}

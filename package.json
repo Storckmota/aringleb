@@ -4,13 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node cms/scripts/build-editor.mjs --target netlify --out dist",
     "check:site": "node scripts/site-check.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test scripts/insights/*.test.mjs",
-    "build:fixtures": "node scripts/insights/build-fixtures.mjs"
+    "test": "node --test \"cms/test/*.test.mjs\"",
+    "check:parity": "node cms/scripts/parity.mjs",
+    "cms:migrate": "node cms/migration/extract.mjs",
+    "build:site": "vite build"
   },
   "devDependencies": {
+    "linkedom": "^0.18.12",
     "vite": "^8.1.2"
   },
   "dependencies": {

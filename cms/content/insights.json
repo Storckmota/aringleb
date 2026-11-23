@@ -1,0 +1,128 @@
+{
+  "seo": {
+    "title": "Insights · Alexander Ringleb",
+    "description": "Alexander Ringleb on the deals, landmarks and forces shaping Miami and South Florida.",
+    "ogTitle": "Insights · Alexander Ringleb",
+    "ogDescription": "Alexander Ringleb on the deals, landmarks and forces shaping Miami and South Florida.",
+    "ogImage": {
+      "src": "/assets/img/hero-alex-1000.webp",
+      "alt": ""
+    }
+  },
+  "header": {
+    "kicker": "Insights",
+    "title": [
+      {
+        "text": "Miami through an "
+      },
+      {
+        "text": "operator’s eyes.",
+        "marks": [
+          "em"
+        ]
+      }
+    ],
+    "dek": "@iamalexander.r is where two decades of Miami market knowledge meets civic accountability. Real stories, real stakes. Covering the deals and forces shaping South Florida.",
+    "follow": {
+      "label": "Follow @iamalexander.r",
+      "url": "https://instagram.com/iamalexander.r"
+    }
+  },
+  "reels": [
+    {
+      "_key": "miami-marine-stadium",
+      "title": "Miami Marine Stadium",
+      "subtitle": "The vote over a 34-year landmark",
+      "url": "https://www.instagram.com/reel/Dal4KnxRo1k/",
+      "cover": {
+        "src": "/assets/img/social-1.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-1.mp4"
+      }
+    },
+    {
+      "_key": "the-luxury-condo-problem",
+      "title": "The ‘luxury’ condo problem",
+      "subtitle": "When luxury stops meaning built to last",
+      "url": "https://www.instagram.com/reel/DajUT4pRB-d/",
+      "cover": {
+        "src": "/assets/img/social-2.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-2.mp4"
+      }
+    },
+    {
+      "_key": "miami-s-dining-squeeze",
+      "title": "Miami’s dining squeeze",
+      "subtitle": "Why mid-tier restaurants are closing",
+      "url": "https://www.instagram.com/reel/DagnzthxHqQ/",
+      "cover": {
+        "src": "/assets/img/social-3.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-3.mp4"
+      }
+    },
+    {
+      "_key": "ken-griffin-s-brickell",
+      "title": "Ken Griffin’s Brickell",
+      "subtitle": "One billionaire, one city block",
+      "url": "https://www.instagram.com/reel/DaeF8ldxWSR/",
+      "cover": {
+        "src": "/assets/img/social-4.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-4.mp4"
+      }
+    },
+    {
+      "_key": "the-portmiami-fuel-fight",
+      "title": "The PortMiami fuel fight",
+      "subtitle": "Eminent domain on Fisher Island",
+      "url": "https://www.instagram.com/reel/DaTvgcmx7Fz/",
+      "cover": {
+        "src": "/assets/img/social-5.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-5.mp4"
+      }
+    },
+    {
+      "_key": "what-city-do-we-want-to-be",
+      "title": "What city do we want to be?",
+      "subtitle": "Who Miami is built for",
+      "url": "https://www.instagram.com/reel/DaRKzbex9pe/",
+      "cover": {
+        "src": "/assets/img/social-6.jpg",
+        "alt": "",
+        "width": 640,
+        "height": 1136
+      },
+      "video": {
+        "src": "/assets/video/social-6.mp4"
+      }
+    }
+  ],
+  "reelCtaLabel": "View on Instagram",
+  "back": {
+    "label": "Let’s talk",
+    "url": "/contact/"
+  }
+}

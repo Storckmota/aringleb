@@ -1,0 +1,16 @@
+# Netlify build settings for aringleb.com.
+# Content comes from the Aringleb CMS at build time (cms/README.md).
+# Set CMS_API_URL in Netlify → Site configuration → Environment variables.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The CMS editor is never served from this site.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

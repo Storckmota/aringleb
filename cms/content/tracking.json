@@ -1,0 +1,26 @@
+{
+  "consent": {
+    "title": "Your privacy",
+    "body": "We use cookies to measure visits and the results of our advertising. They only load if you accept. You can change your choice at any time under “Cookie settings” at the bottom of every page.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "privacyUrl": "",
+    "privacyLabel": "Privacy policy"
+  },
+  "gtm": {
+    "enabled": false,
+    "id": ""
+  },
+  "ga4": {
+    "enabled": false,
+    "id": ""
+  },
+  "googleAds": {
+    "enabled": true,
+    "id": "AW-18511490026"
+  },
+  "metaPixel": {
+    "enabled": false,
+    "id": ""
+  }
+}
