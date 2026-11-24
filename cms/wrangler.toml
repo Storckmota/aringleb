@@ -2,11 +2,12 @@
 # Everything here runs on Cloudflare's free plan (see cms/README.md, "Costs").
 #
 # Two environments:
-#   (top level)  PRODUCTION — not created yet. The database id below is a
-#                placeholder on purpose, so `wrangler deploy` without
-#                `--env` fails instead of touching anything real.
+#   (top level)  PRODUCTION — `npm run deploy` (created 2026-11-24): D1
+#                aringleb-cms (ENAM), R2 aringleb-cms-media, Worker
+#                aringleb-cms on workers.dev only (no routes, no DNS). Not
+#                connected to the website until Netlify's CMS_API_URL is set.
 #   [env.dev]    DEVELOPMENT — `npx wrangler deploy --env dev`, using the
-#                development D1 database and R2 bucket that already exist.
+#                development D1 database and R2 bucket. Nothing is shared.
 #
 # Bindings the code expects: DB (D1), MEDIA (R2), ASSETS (static editor).
 # Variables (not secret): ALLOWED_ORIGINS, PASSWORD_LOGIN, MEDIA_QUOTA_MB, SITE_URL.
@@ -17,6 +18,8 @@
 # CMS_API_URL is not a Worker setting: it is a Netlify build variable.
 
 name = "aringleb-cms"
+# Pinned, so production can only ever be deployed to this account.
+account_id = "c00993223f95edf7457f0215b9cff4c2"
 main = "worker/src/index.mjs"
 compatibility_date = "2026-11-01"
 workers_dev = true
@@ -32,8 +35,7 @@ run_worker_first = ["/", "/api/*", "/media/*", "/admin"]
 [[d1_databases]]
 binding = "DB"
 database_name = "aringleb-cms"
-# Production: replace with the id printed by `npx wrangler d1 create aringleb-cms`.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "ae395745-7a85-4764-b3ba-c1c7d68d45af"
 migrations_dir = "worker/migrations"
 
 [[r2_buckets]]
