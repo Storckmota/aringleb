@@ -11,7 +11,10 @@
 import test, {before, after} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
-import {writeFile} from 'node:fs/promises';
+import {readFile, writeFile, mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomBytes} from 'node:crypto';
 import {launch, trackedPage, canvasFrame, shot, ARTIFACTS} from './browser.mjs';
 import {readInvite} from './env.mjs';
 
@@ -94,7 +97,11 @@ test('replace the About photo with a 21 MB camera file (resized in the browser, 
   await img.scrollIntoViewIfNeeded();
   await img.click();
   const dlg = page.locator('dialog.dlg');
-  await dlg.locator('input[type=file]').setInputFiles(resolve(SITE, 'assets/img/DSC_4157.jpg'));
+  // A copy new on every run (bytes after the JPEG end marker), so the
+  // upload really happens instead of matching a file kept from earlier runs.
+  const copy = join(await mkdtemp(join(tmpdir(), 'aringleb-e2e-')), 'DSC_4157.jpg');
+  await writeFile(copy, Buffer.concat([await readFile(resolve(SITE, 'assets/img/DSC_4157.jpg')), randomBytes(16)]));
+  await dlg.locator('input[type=file]').setInputFiles(copy);
   await dlg.locator('.pick-status').filter({hasText: /Uploaded|already|could not|Please|too|not/}).waitFor({timeout: 240000});
   assert.match(await dlg.locator('.pick-status').textContent(), /Uploaded|already/);
   await dlg.getByLabel('Describe the photo (alt text)').fill('Alexander Ringleb, uploaded by the remote admin test');
@@ -106,18 +113,27 @@ test('replace the About photo with a 21 MB camera file (resized in the browser, 
   await shotR('03-photo');
 });
 
-test('publish: the publication is saved in the CMS; no website rebuild in development', async () => {
-  await page.locator('.btn--publish').click();
-  await page.locator('dialog.dlg').getByRole('button', {name: 'Publish now'}).click();
-  await page.locator('dialog.dlg h2', {hasText: 'Published in the CMS'}).waitFor({timeout: 60000});
-  assert.match(await page.locator('dialog.dlg').innerText(), /No deploy hook is configured/);
-  await shotR('04-published');
-  await page.locator('dialog.dlg').getByRole('button', {name: 'Close'}).first().click();
+test('every screen says this is development, not connected to aringleb.com', async () => {
+  assert.equal(await page.locator('.topbar .env-pill').textContent(), 'Development');
+  assert.match(await page.locator('.sidenav .env-note').textContent(), /not connected to aringleb\.com/);
 });
 
-test('History lists the new publication', async () => {
+test('publish: saved in the development CMS only, and it says the website did not change', async () => {
+  await page.locator('.btn--publish').click();
+  const dlg = page.locator('dialog.dlg');
+  await dlg.locator('h2', {hasText: 'Publish in development'}).waitFor();
+  assert.match(await dlg.innerText(), /website does not change/);
+  await dlg.getByRole('button', {name: 'Publish now'}).click();
+  await page.locator('dialog.dlg h2', {hasText: 'Saved in development — website not changed'}).waitFor({timeout: 60000});
+  assert.match(await page.locator('dialog.dlg').innerText(), /aringleb\.com did not change/);
+  await shotR('04-published');
+  await page.locator('dialog.dlg').getByRole('button', {name: 'Close'}).first().click();
+  assert.match(await page.locator('.status').textContent(), /development only/);
+});
+
+test('History lists the new publication as development only', async () => {
   await page.locator('.nav-link', {hasText: 'History'}).click();
-  await page.getByText('Saved (no website rebuild configured)').first().waitFor({timeout: 30000});
+  await page.getByText('Development only — website not changed').first().waitFor({timeout: 30000});
   await shotR('05-history');
 });
 
@@ -126,6 +142,7 @@ test('the editor works on a phone', async () => {
   const m = await trackedPage(phone);
   await m.goto(`${W}/admin/`);
   await m.getByRole('button', {name: 'Sign in', exact: true}).waitFor();
+  assert.match(await m.locator('.login-card .env-note').textContent(), /not connected to aringleb\.com/, 'the sign-in screen says it is development');
   assert.ok(await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal scroll on the sign-in screen');
   await m.screenshot({path: resolve(ARTIFACTS, 'remote-06-phone.png')});
   await phone.close();

@@ -11,6 +11,7 @@
                                           `wrangler secret put` (never printed)
      node scripts/dev-remote.mjs invite    one-time link for a TEST identity
      node scripts/dev-remote.mjs ui        the editor at /admin/ in a browser (test identity)
+     node scripts/dev-remote.mjs ops       restore-with-images check + CPU of the critical operations, repeated
      node scripts/dev-remote.mjs test      the "api" test group against the dev
                                           Worker, with `wrangler tail` recording
                                           every request's outcome (CPU limit)
@@ -131,14 +132,31 @@ else if (cmd === 'migrate') {
   const t = spawnSync(process.execPath, ['--test', '--test-reporter=spec', '--test-concurrency=1', 'e2e/remote-admin.e2e.mjs'], {cwd: cmsDir, stdio: 'inherit', env: {...process.env, CMS_E2E_WORKER: url, CMS_E2E_INVITES: remoteInvites}});
   process.exit(t.status ?? 1);
 } else if (cmd === 'test') {
+  process.exit(await withTail('e2e/api.e2e.mjs', {CMS_E2E_PANEL: workerUrl()}, 'dev-tail-outcomes.json'));
+} else if (cmd === 'ops') {
+  // History (restoring a publication brings its images back) and the CPU of
+  // the near-limit operations, repeated, as a TEST identity.
   const url = workerUrl();
-  // Record every request's outcome while the tests run: on Workers Free a
-  // request over 10 ms of CPU ends as "exceededCpu" (error 1102).
+  const email = 'ops@example.test';
+  const r = spawnSync(process.execPath, ['scripts/user.mjs', 'invite', '--email', email, '--name', 'Ops Test', '--url', url, '--remote', '--env', 'dev'],
+    {cwd: cmsDir, stdio: ['ignore', 'ignore', 'inherit'], env: {...process.env, CMS_INVITE_OUT: resolve(remoteInvites, `invite-${email}.txt`)}});
+  if (r.status !== 0) process.exit(r.status || 1);
+  process.exit(await withTail('e2e/remote-ops.e2e.mjs', {}, 'dev-tail-ops.json'));
+} else {
+  console.log('Usage: node scripts/dev-remote.mjs check|migrate|seed|deploy|secret|invite|test|ui|ops');
+  process.exit(1);
+}
+
+/* Run a test file against the dev Worker while `wrangler tail` records every
+   request's outcome and the CPU time Cloudflare measured for it. On Workers
+   Free a request over the CPU limit ends as "exceededCpu" (error 1102). */
+async function withTail(testFile, env, outName) {
+  const url = workerUrl();
   const tail = spawn(process.execPath, [WRANGLER_BIN, 'tail', '--env', 'dev', '--format', 'json'], {cwd: cmsDir, stdio: ['ignore', 'pipe', 'ignore']});
   let buf = '';
   tail.stdout.on('data', d => { buf += d; });
   await new Promise(r => setTimeout(r, 8000)); // let the tail connect
-  const t = spawnSync(process.execPath, ['--test', '--test-reporter=spec', 'e2e/api.e2e.mjs'], {cwd: cmsDir, stdio: 'inherit', env: {...process.env, CMS_E2E_WORKER: url, CMS_E2E_PANEL: url, CMS_E2E_INVITES: remoteInvites}});
+  const t = spawnSync(process.execPath, ['--test', '--test-reporter=spec', '--test-concurrency=1', testFile], {cwd: cmsDir, stdio: 'inherit', env: {...process.env, CMS_E2E_WORKER: url, CMS_E2E_INVITES: remoteInvites, ...env}});
   await new Promise(r => setTimeout(r, 8000)); // late events
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(tail.pid), '/T', '/F'], {stdio: 'ignore'});
   else tail.kill();
@@ -148,21 +166,26 @@ else if (cmd === 'migrate') {
   }
   const outcomes = {};
   for (const e of events) outcomes[e.outcome] = (outcomes[e.outcome] || 0) + 1;
-  // CPU time as Cloudflare measured it, per request (ms), heaviest first.
+  // Per request, heaviest first; ids in paths folded so routes group together.
   const cpu = events.filter(e => typeof e.cpuTime === 'number')
-    .map(e => ({cpuMs: e.cpuTime, wallMs: e.wallTime, method: e.event?.request?.method, path: e.event?.request?.url ? new URL(e.event.request.url).pathname : '?', outcome: e.outcome}))
+    .map(e => ({cpuMs: e.cpuTime, wallMs: e.wallTime, method: e.event?.request?.method,
+      path: e.event?.request?.url ? new URL(e.event.request.url).pathname.replace(/[a-f0-9]{32}/g, ':id').replace(/\/\d+(?=\/|$)/g, '/:n') : '?', outcome: e.outcome}))
     .sort((a, b) => b.cpuMs - a.cpuMs);
-  writeFileSync(resolve(artifacts, 'dev-tail-outcomes.json'), JSON.stringify({outcomes, events: events.length, cpu}, null, 2));
+  const routes = {};
+  for (const c of cpu) (routes[`${c.method} ${c.path}`] ||= []).push(c.cpuMs);
+  const byRoute = Object.entries(routes).map(([route, ms]) => {
+    ms.sort((a, b) => a - b);
+    return {route, n: ms.length, min: ms[0], median: ms[Math.floor(ms.length / 2)], max: ms.at(-1)};
+  }).sort((a, b) => b.max - a.max);
+  writeFileSync(resolve(artifacts, outName), JSON.stringify({outcomes, events: events.length, byRoute, cpu}, null, 2));
   console.log(`\nRequests seen by wrangler tail: ${events.length}; outcomes: ${JSON.stringify(outcomes)}`);
   if (cpu.length) {
     const ms = cpu.map(c => c.cpuMs).sort((a, b) => a - b);
     const q = p => ms[Math.min(ms.length - 1, Math.floor(p * ms.length))];
-    console.log(`CPU per request (Cloudflare-measured, ${cpu.length} requests): median ${q(0.5)} ms, p95 ${q(0.95)} ms, max ${ms[ms.length - 1]} ms`);
-    for (const c of cpu.slice(0, 8)) console.log(`  ${String(c.cpuMs).padStart(3)} ms  ${c.method} ${c.path}`);
+    console.log(`CPU per request (Cloudflare-measured, ${cpu.length} requests): median ${q(0.5)} ms, p95 ${q(0.95)} ms, max ${ms.at(-1)} ms`);
+    console.log('  n   min  med  max  route');
+    for (const r of byRoute.slice(0, 12)) console.log(`  ${String(r.n).padStart(2)}  ${String(r.min).padStart(3)}  ${String(r.median).padStart(3)}  ${String(r.max).padStart(3)}  ${r.route}`);
   }
   if (outcomes.exceededCpu) console.log('✗ some requests exceeded the CPU limit');
-  process.exit(t.status ?? 1);
-} else {
-  console.log('Usage: node scripts/dev-remote.mjs check|migrate|seed|deploy|secret|invite|test|ui');
-  process.exit(1);
+  return t.status ?? 1;
 }

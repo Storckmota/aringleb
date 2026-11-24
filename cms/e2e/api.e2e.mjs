@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {createHash} from 'node:crypto';
+import {createHash, randomBytes} from 'node:crypto';
 import {createSoftPasskey} from '../test/soft-authenticator.mjs';
 import {readInvite} from './env.mjs';
 
@@ -116,8 +116,8 @@ test('every editing endpoint refuses requests without a session; writes need CSR
 
 /* ------------------------------------------------------------ uploads */
 
-async function upload(c, {file, variants = [], kind = 'image', declare = {}, sendOverride = {}}) {
-  const orig = await readFile(file);
+async function upload(c, {file, buf, variants = [], kind = 'image', declare = {}, sendOverride = {}}) {
+  const orig = buf || await readFile(file);
   const vs = await Promise.all(variants.map(async ([p, w, h, type = 'image/webp']) => ({buf: await readFile(p), width: w, height: h, type})));
   const begin = await c.call('/api/media/uploads', {method: 'POST', json: {
     kind, filename: file.split(/[\\/]/).pop(),
@@ -138,6 +138,11 @@ async function upload(c, {file, variants = [], kind = 'image', declare = {}, sen
 }
 
 const BIG = resolve(SITE, 'assets/img/DSC_4157.jpg');
+// A copy that is new on every run: bytes after the JPEG's end marker change
+// its checksum (the asset id) but not the picture. A persistent database (the
+// dev Worker) would otherwise answer "duplicate" once a publication uses it,
+// and publications are kept forever.
+const BIG_BUF = Buffer.concat([await readFile(BIG), randomBytes(16)]);
 const BIG_VARIANTS = [[resolve(SITE, 'assets/img/DSC_4157-800.webp'), 800, 1200], [resolve(SITE, 'assets/img/DSC_4157-1400.webp'), 1400, 2100], [resolve(SITE, 'assets/img/DSC_4157-2000.webp'), 2000, 3000]];
 let bigAsset;
 
@@ -150,21 +155,21 @@ test('a 21 MB camera photo uploads in parts, checked by type, size and checksum'
   assert.equal(evilPre.headers.get('access-control-allow-origin'), null, 'other origins may not');
 
   const t = Date.now();
-  const r = await upload(editor, {file: BIG, variants: BIG_VARIANTS});
+  const r = await upload(editor, {file: BIG, buf: BIG_BUF, variants: BIG_VARIANTS});
   assert.equal(r.begin.status, 200, JSON.stringify(r.begin.data));
   for (const p of r.parts) assert.equal(p.status, 200, JSON.stringify(p.data));
   assert.equal(r.commit.status, 201, JSON.stringify(r.commit.data));
   bigAsset = r.commit.data.asset;
   assert.equal(bigAsset.width, 5504);
   assert.equal(bigAsset.variants.length, 3);
-  console.log(`    upload of ${(await readFile(BIG)).length} bytes + 3 sizes: ${Date.now() - t} ms`);
+  console.log(`    upload of ${BIG_BUF.length} bytes + 3 sizes: ${Date.now() - t} ms`);
   const served = await fetch(`${W}${bigAsset.variants[0].url}`);
   assert.equal(served.status, 200);
   assert.equal(served.headers.get('content-type'), 'image/webp');
   assert.equal((await fetch(`${W}/media/${bigAsset.id}.jpg`)).status, 404, 'the original is never served');
 });
 
-test('uploads refuse wrong checksums, disguised files, bad tokens and over-quota files', async () => {
+test('uploads refuse wrong checksums, disguised files, bad tokens and over-quota files', async t => {
   const photo = resolve(SITE, 'assets/img/social-5.jpg');
   const variant = [[resolve(SITE, 'assets/img/social-5.jpg'), 640, 1136, 'image/jpeg']];
   // Declared checksum does not match what arrives.
@@ -185,8 +190,16 @@ test('uploads refuse wrong checksums, disguised files, bad tokens and over-quota
   const forged = await fetch(`${W}/api/media/uploads/0123456789abcdef0123456789abcdef/original`, {method: 'PUT', body: 'x'.repeat(200), headers: {Authorization: 'Bearer 0123456789abcdef0123456789abcdef.1.9999999999999.AAAA', Origin: PANEL}});
   assert.equal(forged.status, 401);
 
-  // Storage cap (MEDIA_QUOTA_MB=50 locally, 60 on the dev Worker).
-  const over = await editor.call('/api/media/uploads', {method: 'POST', json: {kind: 'video', filename: 'big.mp4', original: {size: 79 * 1024 * 1024, type: 'video/mp4', sha256: 'a'.repeat(64)}}});
+  // Storage cap (MEDIA_QUOTA_MB=50 locally; 1000 on the dev Worker, so
+  // repeated runs fit). It can be exceeded only while the free space is
+  // smaller than the largest video allowed (79 MB declared here).
+  const VIDEO = 79 * 1024 * 1024;
+  const {storage} = (await editor.call('/api/media')).data;
+  if (storage.quota - storage.used >= VIDEO) {
+    t.diagnostic(`quota not testable here: ${Math.round((storage.quota - storage.used) / 1048576)} MB free (covered by the local run)`);
+    return;
+  }
+  const over = await editor.call('/api/media/uploads', {method: 'POST', json: {kind: 'video', filename: 'big.mp4', original: {size: VIDEO, type: 'video/mp4', sha256: 'a'.repeat(64)}}});
   assert.equal(over.status, 507, JSON.stringify(over.data));
 });
 
