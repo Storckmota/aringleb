@@ -8,7 +8,10 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# The CMS editor is never served from this site.
+# Site-wide headers. The CMS editor at /admin/ is part of this build
+# (cms/scripts/build-editor.mjs --target netlify); its stricter CSP and the
+# /api/* and /media/* proxy rules are generated into dist/_headers and
+# dist/_redirects.
 [[headers]]
   for = "/*"
   [headers.values]

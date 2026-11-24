@@ -1,67 +1,89 @@
-# Integração com a Netlify — lista única de ações
+# Integração com a Netlify — checklist de sessão única
 
-Tudo que depende de acesso à conta Netlify da cliente está aqui, em ordem.
-O repositório já contém os arquivos necessários; nenhuma destas ações foi
-executada.
+Objetivo: fazer tudo o que depende da Netlify da cliente **em uma única
+sessão**, sem pedir acesso de novo. Tudo o que pode ser preparado antes está
+nas partes A e B. Nada desta lista foi executado.
 
-## Antes de pedir acesso (já pronto no repositório)
+Situação em 2026-11-24:
 
-| Item | Onde | Situação |
+- O CMS está validado na Cloudflare, no Worker de desenvolvimento
+  (`node scripts/dev-remote.mjs test | ui | ops`):
+  - API remota;
+  - editor no navegador;
+  - restauração com imagens;
+  - CPU medida.
+- O site aringleb.com está intacto. Ele é servido pela Netlify (`Server: Netlify`),
+  com `www` redirecionando (301) para o domínio sem www.
+- O site no ar **não** corresponde à `main` do GitHub (6c735c8). Ele tem
+  conteúdo mais novo, publicado manualmente. A branch `cms/visual-cms`
+  reproduz o site no ar e existe só neste computador.
+
+---
+
+## A. Decisões para obter antes da sessão (cliente / você)
+
+| # | Decisão | Por quê |
 |---|---|---|
-| Build do site + painel em `/admin/` | `package.json` → `npm run build` (Vite + `cms/scripts/build-editor.mjs --target netlify`) | pronto, testado localmente |
-| Proxy `/api/*` e `/media/*` → Worker | gerado no build em `dist/_redirects` a partir de `CMS_API_URL` | pronto, testado com o simulador local |
-| Headers de segurança do painel (CSP etc.) | gerado no build em `dist/_headers` | pronto |
-| Configuração de build | `netlify.toml` (comando, pasta `dist`, Node 22) | pronto |
-| Conteúdo aprovado | `cms/content/*.json` = produção de 2026-11-23, verificado sem mudanças no site em 23/11 (paridade 6/6, bundles JS com o mesmo hash da produção) | pronto |
+| A1 | **Banner de consentimento.** O site gerado pelo CMS só carrega o Google Ads (`AW-18511490026`) depois de "Accept" e mostra um banner. O site atual carrega o Ads sem pedir. | É uma mudança visível e afeta as conversões medidas. Precisa do "ok" da cliente. |
+| A2 | **Quem entra na sessão.** O papel na Netlify precisa permitir editar variáveis, build hooks e o repositório vinculado (Owner ou Developer). | Sem isso, a sessão para no meio. |
+| A3 | **GitHub.** Para vincular `Storckmota/aringleb` à Netlify, quem tem admin no repositório precisa autorizar o app da Netlify (normalmente você, logado durante a sessão). | A Netlify da cliente não enxerga o repositório sem essa autorização. |
+| A4 | **Push da branch** `cms/visual-cms` para o GitHub. | O deploy preview precisa da branch no GitHub. Hoje ela é só local. |
 
-O site publicado continua sendo a fonte da verdade: o primeiro deploy pela
-Netlify gera exatamente o mesmo HTML e os mesmos bundles que estão no ar
-(`npm run check:parity`). Nada antigo do GitHub substitui o que está publicado.
+## B. Preparar antes da sessão (sem a Netlify)
 
-## Pré-requisito do lado Cloudflare (produção)
+Cada item precisa do seu aval no momento. Nenhum mexe no site.
 
-Criar só quando for integrar (hoje existem apenas os recursos de desenvolvimento):
+1. **Paridade com o site no ar, refeita no dia.** A cliente pode ter publicado
+   algo manualmente depois de 23/11. Rodar `npm run check:parity` na raiz do site.
+   Se houver diferença, trazer o conteúdo novo para `cms/content/*.json` antes
+   de tudo.
+2. **Produção na Cloudflare** (só recursos novos; dev fica como está):
+   1. `npx wrangler d1 create aringleb-cms` e colocar o id no topo do `wrangler.toml`
+      (hoje é um id fictício de propósito).
+   2. `npx wrangler r2 bucket create aringleb-cms-media`.
+   3. `npx wrangler d1 migrations apply DB --remote` e depois `npm run seed:remote`.
+   4. `npx wrangler secret put UPLOAD_SECRET` (32+ caracteres aleatórios; nunca no Git).
+   5. `npm run deploy` e anotar `https://aringleb-cms.aringleb-cms.workers.dev`.
+   6. Conferir que `CMS_ENV` **não** está definido em produção. Sem ele, publicar
+      sem build hook aparece como **falha** e nunca como sucesso.
+3. **Ensaio do build da Netlify em casa:** na raiz do site, rodar
+   `CMS_API_URL=<url de produção> npm run build`. Conferir `dist/_redirects` e
+   `dist/_headers`, e rodar de novo `npm run check:parity` contra esse build.
+4. **Push** da branch `cms/visual-cms` (decisão A4).
 
-1. `npx wrangler d1 create aringleb-cms` e colocar o id em `wrangler.toml` (nível superior).
-2. `npx wrangler r2 bucket create aringleb-cms-media`.
-3. `npx wrangler d1 migrations apply DB --remote` e `npm run seed:remote`.
-4. `npx wrangler secret put UPLOAD_SECRET` (valor aleatório de 32+ caracteres; nunca no Git).
-5. `npm run deploy` → anotar a URL `https://aringleb-cms.<conta>.workers.dev`.
+## C. Na sessão com a Netlify (em ordem)
 
-## Com acesso à Netlify
+| # | Ação | Onde | Verificação |
+|---|---|---|---|
+| C1 | Anotar o plano: Legacy ou por créditos. Se for Legacy, **não aceitar** a migração para créditos (é irreversível). | Team → Billing | Print da tela. |
+| C2 | Anotar o deploy publicado agora (id e data). É o ponto de retorno. | Deploys | O id fica anotado. |
+| C3 | **Travar a publicação automática** antes de vincular o repositório (*Lock publishing* / *Stop auto publishing*). | Deploys | Aparece o aviso "Auto publishing is locked". |
+| C4 | Vincular o repositório `Storckmota/aringleb`, branch de produção `main`. O resto vem do `netlify.toml`. | Site configuration → Build & deploy → Link repository | O build da `main` antiga, se disparar, **não é publicado** (graças ao C3). |
+| C5 | Variável `CMS_API_URL = https://aringleb-cms.aringleb-cms.workers.dev`. Não é segredo. | Site configuration → Environment variables | — |
+| C6 | Build hook "CMS publish" na branch `main`. Copiar a URL **direto para o terminal**: `npx wrangler secret put DEPLOY_HOOK_URL`. Não colar em chat nem no Git. | Build & deploy → Build hooks | `wrangler secret list` mostra `DEPLOY_HOOK_URL`. |
+| C7 | Abrir o PR `cms/visual-cms` → `main` e esperar o deploy preview. | GitHub / Deploys | Preview `deploy-preview-N--…netlify.app` pronto. |
+| C8 | No preview: as 5 páginas iguais ao site no ar; `/admin/` mostra o login; `/api/auth/me` responde 401 (proxy funcionando); `/media/…` responde. | navegador + `curl` | Tudo confere. |
+| C9 | Testar o painel no preview: adicionar temporariamente a origem do preview em `ALLOWED_ORIGINS`, criar um convite **de teste** com `--url` = preview, fazer login, editar, enviar foto e **publicar**. A publicação dispara o hook e gera um build. | Worker de produção | Login, upload e publicação funcionam pelo proxy (cookie e `Origin` repassados; resposta abaixo de 26 s). |
+| C10 | Remover a origem do preview de `ALLOWED_ORIGINS` e desativar o usuário de teste (`npm run user -- disable --email …`). | Worker | Só resta `https://aringleb.com`. |
+| C11 | Com a aprovação final, fazer o **merge** em `main`, **destravar** a publicação e conferir que o deploy publicado é o do merge. | GitHub / Deploys | aringleb.com no ar com `<meta name="cms-release">`, paridade OK, banner conforme A1. |
+| C12 | Em aringleb.com/admin/: login de teste, uma edição pequena e publicar. O editor deve chegar a "Done. Your changes are live". Depois desfazer pelo History. | painel | Ciclo completo em produção. |
 
-1. **Confirmar o plano** (Team → Billing → Plan details): Legacy ou Credit-based.
-   Se for Legacy, não aceitar migração para créditos (é permanente).
-2. **Conectar ao GitHub**: Site configuration → Build & deploy → Link repository →
-   `Storckmota/aringleb`, branch de produção `main`. As demais opções vêm do
-   `netlify.toml`. Conectar não altera o site publicado.
-3. **Variável de ambiente** (Site configuration → Environment variables):
-   `CMS_API_URL = https://aringleb-cms.<conta>.workers.dev` (não é segredo).
-4. **Build hook**: Build & deploy → Build hooks → “CMS publish”, branch `main`.
-   Guardar a URL no Worker de produção:
-   `npx wrangler secret put DEPLOY_HOOK_URL` (é segredo; não colar em chat nem no Git).
-5. **Deploy preview**: abrir um pull request de `cms/visual-cms` para `main`.
-   A Netlify gera `deploy-preview-N--<site>.netlify.app` sem consumir créditos.
-   Conferir:
-   - as 5 páginas idênticas ao site no ar;
-   - `/admin/` abre a tela de login;
-   - `/api/auth/me` responde 401 (proxy funcionando).
-   O login por passkey só funciona no domínio final (aringleb.com). Para
-   testar o painel no preview: adicionar a origem exata do preview em
-   `ALLOWED_ORIGINS` do Worker e criar um convite com `--url` igual a ela.
-6. **Itens que só a Netlify real confirma** (não documentados por ela):
-   - o proxy repassa o cookie de sessão e o cabeçalho `Origin`;
-   - respostas do proxy dentro do limite de 26 s (uploads vão direto ao Worker, não pelo proxy).
-7. **Produção**: com aprovação, fazer o merge em `main`. A Netlify publica.
-8. **Convite da cliente** (só depois do passo 7):
-   `npm run user -- invite --email <client-email> --name "Fernanda" --remote`
-   e enviar o link de uso único (72 h) por um canal privado.
+## D. Depois da sessão (sem a Netlify)
+
+1. **Convite da cliente**, só depois do C12:
+   `npm run user -- invite --email <e-mail da cliente> --name "Fernanda" --remote`.
+   Enviar o link de uso único (72 h) por canal privado.
+2. Acompanhar a CPU na primeira semana. Abrir `wrangler tail` (ou Workers → Logs)
+   e procurar `exceededCpu`. Se aparecer com frequência, a saída é o Workers Paid
+   (US$ 5/mês), que só deve ser contratado com aprovação.
+3. Acompanhar os créditos da Netlify, se o plano for por créditos (cada publicação
+   é um deploy de produção). O editor mostra quantas publicações foram feitas no mês.
 
 ## Rollback
 
-- **Site**: Netlify → Deploys → deploy anterior → *Publish deploy* (imediato, sem créditos).
-  O deploy manual atual continua disponível no histórico.
-- **Conteúdo**: no CMS, History → *Restore* → Publish.
-- **Banco**: D1 Time Travel (7 dias no plano gratuito) ou `wrangler d1 export`.
-- **Desligar o CMS sem afetar o site**: remover `CMS_API_URL` da Netlify; o
-  build volta a usar `cms/content/*.json` e o site público não depende do Worker.
+- **Site:** Netlify → Deploys → o deploy anotado no C2 → *Publish deploy*.
+  É imediato e não gera build.
+- **Desligar o CMS sem afetar o site:** remover `CMS_API_URL`. O build volta a
+  usar `cms/content/*.json`, e o site público não depende do Worker.
+- **Conteúdo:** no editor, History → *Restore* → Publish.
+- **Banco:** D1 Time Travel (7 dias no plano gratuito) ou `wrangler d1 export`.
