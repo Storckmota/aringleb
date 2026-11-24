@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test \"cms/test/*.test.mjs\"",
     "check:parity": "node cms/scripts/parity.mjs",
+    "check:live": "node cms/scripts/live-check.mjs",
     "cms:migrate": "node cms/migration/extract.mjs",
     "build:site": "vite build"
   },
