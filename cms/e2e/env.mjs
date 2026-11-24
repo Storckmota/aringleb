@@ -6,5 +6,6 @@ import {resolve} from 'node:path';
 export const ARTIFACTS = resolve(import.meta.dirname, '.artifacts');
 
 export async function readInvite(email) {
-  return (await readFile(resolve(ARTIFACTS, `invite-${email}.txt`), 'utf8')).trim().split('#/invite/')[1];
+  // CMS_E2E_INVITES: the remote runs keep their invites in their own folder.
+  return (await readFile(resolve(process.env.CMS_E2E_INVITES || ARTIFACTS, `invite-${email}.txt`), 'utf8')).trim().split('#/invite/')[1];
 }

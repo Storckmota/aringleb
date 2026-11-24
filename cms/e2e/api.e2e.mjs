@@ -225,8 +225,10 @@ test('a file nobody uses can be deleted, and is gone from storage', async () => 
 test('video files are served with partial content (Safari)', async () => {
   const video = resolve(SITE, 'public/assets/video/social-6.mp4');
   const r = await upload(editor, {file: video, kind: 'video'});
-  assert.equal(r.commit.status, 201, JSON.stringify(r.commit.data));
-  const res = await fetch(`${W}${r.commit.data.asset.variants[0].url}`, {headers: {Range: 'bytes=1000-1999'}});
+  // On a database that persists between runs (the dev Worker on Cloudflare)
+  // the same file is already stored: the Worker answers "duplicate" with it.
+  const asset = r.begin.data.duplicate ? r.begin.data.asset : (assert.equal(r.commit.status, 201, JSON.stringify(r.commit.data)), r.commit.data.asset);
+  const res = await fetch(`${W}${asset.variants[0].url}`, {headers: {Range: 'bytes=1000-1999'}});
   assert.equal(res.status, 206);
   assert.equal((await res.arrayBuffer()).byteLength, 1000);
 });
