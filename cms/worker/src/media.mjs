@@ -257,16 +257,18 @@ export async function putPart(request, env, id, partName) {
       manifest.originalSize = kind.width ? {width: kind.width, height: kind.height} : null;
     }
     // Hand the rest of the request to R2 as a stream of the declared length.
+    // The bytes already read go in first; then the locks are released and the
+    // remainder is piped. Between two of the runtime's own streams pipeTo runs
+    // in native code, so a 20 MB photo costs no JavaScript CPU time (copying it
+    // chunk by chunk here measured 150–300 ms on Cloudflare, over the
+    // Workers Free limit of 10 ms).
     const {readable, writable} = new FixedLengthStream(part.size);
     const pump = (async () => {
       const w = writable.getWriter();
       await w.write(head);
-      for (;;) {
-        const {done, value} = await reader.read();
-        if (done) break;
-        await w.write(value);
-      }
-      await w.close();
+      w.releaseLock();
+      reader.releaseLock();
+      await request.body.pipeTo(writable);
     })();
     try {
       await Promise.all([env.MEDIA.put(part.key, readable, {httpMetadata, sha256: part.sha256}), pump]);
