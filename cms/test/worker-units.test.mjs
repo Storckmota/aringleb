@@ -80,3 +80,27 @@ test('publishing without a deploy hook: "development only" on the dev Worker, a 
   assert.match(prod.detail, /did not change/);
   assert.equal((await triggerDeploy({CMS_ENV: 'production'}, 7)).status, 'failed');
 });
+
+test('production without a deploy hook refuses to publish, before writing anything', async () => {
+  const {publish, assertCanPublish} = await import('../worker/src/content.mjs');
+  assert.doesNotThrow(() => assertCanPublish({CMS_ENV: 'development'}));
+  assert.doesNotThrow(() => assertCanPublish({DEPLOY_HOOK_URL: 'https://api.netlify.com/build_hooks/x'}));
+  assert.throws(() => assertCanPublish({}), e => e.status === 503 && e.extra?.code === 'deploy_hook_missing');
+
+  // A signed-in editor on a production Worker with no hook: the request is
+  // authenticated (session, same origin, CSRF), then refused with 503, and
+  // the only statement run is the session lookup (no release, no history).
+  const sql = [];
+  const csrf = 'c'.repeat(43);
+  const DB = {prepare(q) {
+    sql.push(q);
+    const row = {token_hash: 'h', csrf, expires_at: Date.now() + 3600e3, last_seen: Date.now(), id: 1, email: 'editor@example.test', name: 'Editor', role: 'editor', disabled: 0};
+    const st = {bind: () => st, first: async () => (/FROM sessions/.test(q) ? row : null), all: async () => ({results: []}), run: async () => ({})};
+    return st;
+  }, batch: async s => { sql.push('BATCH'); return s; }};
+  const env = {DB, ALLOWED_ORIGINS: 'https://aringleb.com', SITE_URL: 'https://aringleb.com/'};
+  const request = new Request('https://aringleb.com/api/publish', {method: 'POST', body: '{}', headers: {
+    Origin: 'https://aringleb.com', Cookie: `__Host-aringleb_cms=${'t'.repeat(43)}`, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json'}});
+  await assert.rejects(publish(request, env), e => e.status === 503 && /aringleb\.com did not change/.test(e.message));
+  assert.deepEqual(sql.filter(q => !/FROM sessions/.test(q)), [], 'nothing but the session lookup ran');
+});

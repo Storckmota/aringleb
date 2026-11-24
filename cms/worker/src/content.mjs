@@ -197,8 +197,20 @@ async function publishedPages(env, pairs) {
   return Object.fromEntries(results.map(r => [r.doc_id, r.data]));
 }
 
+/* Production publishes only when it can rebuild the website. Without the
+   Netlify build hook, a publication would be recorded in the CMS while
+   aringleb.com stays as it was, so it is refused before anything is written:
+   the drafts stay saved, and nothing looks published that is not. Development
+   has no website by design and keeps publishing into the CMS only. */
+export function assertCanPublish(env) {
+  if (!env.DEPLOY_HOOK_URL && !isDevelopment(env)) {
+    throw new HttpError(503, 'Publishing is not available yet: the website rebuild is not configured. Nothing was published and aringleb.com did not change; your changes are saved as a draft. Please tell your administrator.', {code: 'deploy_hook_missing'});
+  }
+}
+
 export async function publish(request, env) {
   const session = await requireSession(request, env);
+  assertCanPublish(env);
   const body = await readJson(request, 8192).catch(() => ({}));
   const note = typeof body.note === 'string' ? body.note.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200) : '';
 
