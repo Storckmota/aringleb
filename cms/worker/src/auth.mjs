@@ -12,7 +12,7 @@
      e-mail exists. */
 
 import {HttpError, json, readJson, now, audit} from './http.mjs';
-import {isAllowedOrigin, passwordLoginEnabled} from './config.mjs';
+import {isAllowedOrigin, passwordLoginEnabled, isDevelopment} from './config.mjs';
 
 export const COOKIE = '__Host-aringleb_cms';
 const ITERATIONS = 100000;
@@ -203,8 +203,8 @@ export async function logout(request, env) {
 
 export async function me(request, env) {
   const session = await getSession(request, env);
-  if (!session) throw new HttpError(401, 'Not signed in.', {signedOut: true, passwordLogin: passwordLoginEnabled(env)});
-  return json({user: session.user, csrf: session.csrf, passwordLogin: passwordLoginEnabled(env), uploadBase: new URL(request.url).origin});
+  if (!session) throw new HttpError(401, 'Not signed in.', {signedOut: true, passwordLogin: passwordLoginEnabled(env), environment: isDevelopment(env) ? 'development' : 'production'});
+  return json({user: session.user, csrf: session.csrf, passwordLogin: passwordLoginEnabled(env), uploadBase: new URL(request.url).origin, environment: isDevelopment(env) ? 'development' : 'production'});
 }
 
 export async function changePassword(request, env) {

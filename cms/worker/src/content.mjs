@@ -14,6 +14,7 @@ import {requireSession} from './auth.mjs';
 import {validateDoc} from '../../shared/validate.mjs';
 import {DOC_IDS} from '../../shared/schema.mjs';
 import {trackingWarnings} from '../../shared/tracking.mjs';
+import {isDevelopment} from './config.mjs';
 import {refStatements, revisionRef, pruneRefStatement} from './media.mjs';
 
 const SNAPSHOT_GAP_MS = 10 * 60 * 1000;
@@ -199,7 +200,13 @@ export async function publish(request, env) {
    misconfigured secret cannot turn this into a request to anywhere else. */
 export async function triggerDeploy(env, releaseId) {
   const hook = env.DEPLOY_HOOK_URL;
-  if (!hook) return {status: 'skipped', detail: 'No deploy hook is configured. The content is saved and published in the CMS; the website will show it at its next build.'};
+  if (!hook) {
+    // Development: by design, no website is connected. Production: the hook
+    // is missing by mistake, and the editor must not present this as done.
+    return isDevelopment(env)
+      ? {status: 'skipped', detail: 'Development environment: this publication is saved in the development CMS only. No website is connected, so aringleb.com did not change.'}
+      : {status: 'failed', detail: 'The website rebuild is not configured, so aringleb.com did not change. Your changes are saved; please tell your administrator.'};
+  }
   let url;
   try {
     url = new URL(hook);

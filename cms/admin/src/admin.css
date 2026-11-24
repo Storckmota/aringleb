@@ -119,6 +119,9 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0;
 }
 .menu-btn { display: none; }
+/* Development Worker only: never mistaken for the live site's editor. */
+.env-pill { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5a3b00; background: #ffe2a8; border: 1px solid #e0b45c; border-radius: 999px; padding: 3px 10px; }
+.env-note { margin: 4px 10px 10px; padding: 8px 10px; font-size: 12px; line-height: 1.4; color: #5a3b00; background: #ffe2a8; border-radius: 8px; }
 .top-title { font-size: 17px; font-weight: 700; white-space: nowrap; }
 .top-tools { display: flex; align-items: center; gap: 8px; margin-left: 12px; }
 .segs { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--paper); }

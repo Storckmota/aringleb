@@ -67,3 +67,16 @@ test('file type and size come from the first bytes of the file', async () => {
   assert.equal(sniff(enc.encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')), null);
   assert.equal(sniff(enc.encode('<!doctype html><html>…</html>')), null);
 });
+
+test('publishing without a deploy hook: "development only" on the dev Worker, a failure anywhere else', async () => {
+  const {triggerDeploy} = await import('../worker/src/content.mjs');
+  const dev = await triggerDeploy({CMS_ENV: 'development'}, 7);
+  assert.equal(dev.status, 'skipped');
+  assert.match(dev.detail, /Development environment/);
+  assert.match(dev.detail, /aringleb\.com did not change/);
+  // Production with the hook missing by mistake must never look like success.
+  const prod = await triggerDeploy({}, 7);
+  assert.equal(prod.status, 'failed');
+  assert.match(prod.detail, /did not change/);
+  assert.equal((await triggerDeploy({CMS_ENV: 'production'}, 7)).status, 'failed');
+});

@@ -18,6 +18,7 @@ const DOC_LABEL = {...Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [
 
 const state = {
   user: null,
+  environment: 'production', // 'development' on the dev Worker: no website is connected
   docs: {},
   revs: {},
   serverErrors: {},
@@ -48,20 +49,28 @@ window.addEventListener('hashchange', () => {
 });
 
 async function boot() {
+  // Asked first, signed in or not: it also says whether this is the
+  // development CMS, which every screen (invite and sign-in too) must show.
+  let me = null;
+  try {
+    me = await api('/api/auth/me');
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 401)) return fatal(err);
+    state.passwordLogin = Boolean(err.body?.passwordLogin);
+    state.environment = err.body?.environment === 'development' ? 'development' : 'production';
+  }
   const invite = INVITE.exec(location.hash);
   if (invite) return renderInvite(invite[1]);
+  if (!me) return renderLogin();
   try {
-    const me = await api('/api/auth/me');
     setCsrf(me.csrf);
     state.user = me.user;
     state.passwordLogin = me.passwordLogin;
+    state.environment = me.environment === 'development' ? 'development' : 'production';
     await loadDocs();
     renderShell();
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      state.passwordLogin = Boolean(err.body?.passwordLogin);
-      renderLogin();
-    } else fatal(err);
+    fatal(err);
   }
 }
 
@@ -110,6 +119,7 @@ function renderLogin() {
   const card = h('div', {class: 'login-card'},
     h('p', {class: 'brand', text: 'A — R'}),
     h('h1', {text: 'Website editor'}),
+    isDev() ? h('p', {class: 'env-note', role: 'note', text: DEV_NOTE}) : null,
     h('p', {class: 'muted', text: 'Sign in to edit aringleb.com with your passkey — Face ID, your fingerprint, Windows Hello or your device PIN.'}),
     passkeyBtn, msg,
     h('p', {class: 'muted small', text: 'New phone or computer? Sign in on a device you already use, then choose “Add another device” in the menu. Lost access? Ask your website administrator for a new setup link.'}));
@@ -300,6 +310,9 @@ window.addEventListener('beforeunload', e => {
 /* ----------------------------------------------------------------- shell */
 
 const view = {};
+const isDev = () => state.environment === 'development';
+const DEV_NOTE = 'Development — not connected to aringleb.com. Publishing here saves a version in this test CMS only; the website does not change.';
+
 const NAV = [
   ['Pages', Object.entries(PAGES).map(([id, p]) => ({route: `page/${id}`, label: p.label, icon: 'page'}))],
   ['Settings', [{route: 'site', label: 'Site Settings', icon: 'gear'}, {route: 'tracking', label: 'Tracking & Integrations', icon: 'chart'}]],
@@ -311,6 +324,7 @@ function renderShell() {
   const publishBtn = h('button', {type: 'button', class: 'btn btn--primary btn--publish', onclick: openPublish}, 'Publish');
   const nav = h('nav', {class: 'sidenav', 'aria-label': 'Editor'},
     h('a', {class: 'brand-link', href: '#/page/home'}, h('span', {class: 'brand', text: 'A — R'}), h('span', {class: 'brand-sub', text: 'Website editor'})),
+    isDev() ? h('p', {class: 'env-note', role: 'note', text: DEV_NOTE}) : null,
     NAV.map(([group, items]) => h('div', {class: 'nav-group'}, h('p', {class: 'nav-h', text: group}),
       items.map(i => h('a', {href: `#/${i.route}`, class: 'nav-link', dataset: {route: i.route}}, icon(i.icon), h('span', {text: i.label}), h('span', {class: 'dot', title: 'Unpublished changes', hidden: true}))))),
     h('div', {class: 'nav-foot'},
@@ -325,7 +339,9 @@ function renderShell() {
   }}, icon('menu'));
   const title = h('h1', {class: 'top-title'});
   const tools = h('div', {class: 'top-tools'});
-  const top = h('header', {class: 'topbar'}, menuBtn, title, tools, status, publishBtn);
+  // Always visible, also on a phone where the side menu is folded away.
+  const envPill = isDev() ? h('span', {class: 'env-pill', title: DEV_NOTE, text: 'Development'}) : null;
+  const top = h('header', {class: 'topbar'}, menuBtn, envPill, title, tools, status, publishBtn);
   const main = h('main', {class: 'main', id: 'main'});
   root.replaceChildren(h('div', {class: 'app'}, nav, h('div', {class: 'work'}, top, main), h('div', {class: 'scrim', onclick: () => document.body.classList.remove('nav-open')})));
   view.status = status;
@@ -347,7 +363,7 @@ function updateStatus() {
   else if (state.saving.size) { s.classList.add('is-busy'); s.textContent = 'Saving…'; }
   else if (state.saveError) { s.classList.add('is-error'); s.textContent = `Not saved yet — retrying. ${state.saveError}`; }
   else if (state.dirty.size) { s.textContent = 'Unsaved changes…'; }
-  else { s.classList.add('is-ok'); s.textContent = state.unpublished.size ? 'Draft saved' : 'Everything is published'; }
+  else { s.classList.add('is-ok'); s.textContent = state.unpublished.size ? 'Draft saved' : isDev() ? 'Everything is published (development only)' : 'Everything is published'; }
   const n = state.unpublished.size;
   view.publishBtn.disabled = n === 0;
   view.publishBtn.textContent = n ? `Publish${n ? ` (${n})` : ''}` : 'Published';
@@ -549,7 +565,7 @@ async function historyScreen() {
   box.append(h('h2', {class: 'lib-sub'}, 'Saved versions of ', docSel), revBox);
 
   const {releases} = await api('/api/releases');
-  const statusText = {seed: 'Imported', requested: 'Sent to website', failed: 'Website not updated', skipped: 'Saved (no website rebuild configured)'};
+  const statusText = {seed: 'Imported', requested: 'Sent to website', failed: 'Website not updated', skipped: 'Development only — website not changed'};
   relBox.replaceChildren(...releases.map((r, i) => h('li', {},
     h('div', {}, h('strong', {text: `#${r.id} ${r.note ? `— ${r.note}` : ''}`}), h('span', {class: 'muted', text: `${relTime(r.created_at)}${r.by ? ` by ${r.by}` : ''} · ${statusText[r.deploy_status] || r.deploy_status}${i === 0 ? ' · current' : ''}`}),
       r.deploy_status === 'failed' && r.deploy_detail ? h('span', {class: 'field-error', text: r.deploy_detail}) : null),
@@ -591,9 +607,10 @@ async function openPublish() {
   const note = h('input', {class: 'input', id: 'pub-note', maxlength: 200, placeholder: 'e.g. New press article, updated hero photo'});
   const problemsBox = h('div', {class: 'problems'});
   const d = dialog({
-    title: 'Publish to aringleb.com',
+    title: isDev() ? 'Publish in development' : 'Publish to aringleb.com',
     body: h('div', {},
-      h('p', {class: 'dlg-text', text: 'These changes will go live:'}),
+      isDev() ? h('p', {class: 'callout callout--warn', text: DEV_NOTE}) : null,
+      h('p', {class: 'dlg-text', text: isDev() ? 'These changes will be saved as a publication in the development CMS:' : 'These changes will go live:'}),
       h('ul', {class: 'changed-list'}, changed.map(c => h('li', {text: DOC_LABEL[c]}))),
       h('label', {class: 'field-label', for: 'pub-note', text: 'What changed? (optional, shown in History)'}), note,
       problemsBox),
@@ -648,7 +665,7 @@ function afterPublish(release) {
   const msg = h('p', {class: 'dlg-text'});
   const bar = h('div', {class: 'progress progress--indeterminate'}, h('span'));
   const d = dialog({
-    title: live ? 'Publishing…' : release.deployStatus === 'skipped' ? 'Published in the CMS' : 'Saved, but the website was not updated',
+    title: live ? 'Publishing…' : release.deployStatus === 'skipped' ? 'Saved in development — website not changed' : 'Saved, but the website was not updated',
     body: h('div', {}, msg, live ? bar : null),
     actions: [{label: 'Close', primary: true}],
   });

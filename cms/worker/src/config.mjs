@@ -11,7 +11,11 @@
                     10 ms limit. Passkeys are the production sign-in.
    UPLOAD_SECRET    HMAC key for short-lived upload tokens (secret).
    MEDIA_QUOTA_MB   hard cap for stored uploads (default 8000 = 8 GB, under
-                    R2's 10 GB free tier). */
+                    R2's 10 GB free tier).
+   CMS_ENV          "development" on the dev Worker only. Publishing there is
+                    saved in the CMS and no website is rebuilt; the editor
+                    says so on every screen. Anything else is production,
+                    where a missing deploy hook is reported as a failure. */
 
 export function allowedOrigins(env, request) {
   const list = String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -29,6 +33,8 @@ export function panelOrigin(env, request) {
   const o = request.headers.get('Origin');
   return isAllowedOrigin(env, request, o) ? o : new URL(request.url).origin;
 }
+
+export const isDevelopment = env => env.CMS_ENV === 'development';
 
 export const passwordLoginEnabled = env => env.PASSWORD_LOGIN === 'on';
 
