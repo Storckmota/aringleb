@@ -54,9 +54,14 @@ export function assetIdsIn(data) {
 
 /* Statements that replace the index entries of one reference. */
 export function refStatements(env, ref, data) {
+  return refStatementsForIds(env, ref, assetIdsIn(data));
+}
+
+/* The same, from asset ids already collected (publish reuses each page's). */
+export function refStatementsForIds(env, ref, ids) {
   return [
     env.DB.prepare('DELETE FROM media_refs WHERE ref = ?').bind(ref),
-    ...[...assetIdsIn(data)].map(id => env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) VALUES (?, ?)').bind(id, ref)),
+    ...[...ids].map(id => env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) VALUES (?, ?)').bind(id, ref)),
   ];
 }
 
@@ -102,10 +107,13 @@ export async function listMedia(request, env) {
   await requireSession(request, env);
   const {results} = await env.DB.prepare('SELECT * FROM assets ORDER BY created_at DESC LIMIT 500').all();
   const usage = await usageMap(env, results.map(r => r.id));
+  // Counted exactly as the quota check in beginUpload counts it: originals
+  // plus their resized versions, so "space left" never disagrees with it.
   const total = await env.DB.prepare('SELECT COALESCE(SUM(bytes), 0) AS n FROM assets').first();
+  const variantBytes = await env.DB.prepare("SELECT COALESCE(SUM(json_extract(value, '$.bytes')), 0) AS n FROM assets, json_each(assets.variants)").first();
   return json({
     assets: results.map(r => ({...assetRow(r), usedIn: describe(usage.get(r.id) || [])})),
-    storage: {used: total.n, quota: mediaQuotaBytes(env)},
+    storage: {used: total.n + variantBytes.n, quota: mediaQuotaBytes(env)},
   });
 }
 

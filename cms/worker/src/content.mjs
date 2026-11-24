@@ -15,7 +15,7 @@ import {validateDoc} from '../../shared/validate.mjs';
 import {DOC_IDS} from '../../shared/schema.mjs';
 import {trackingWarnings} from '../../shared/tracking.mjs';
 import {isDevelopment} from './config.mjs';
-import {refStatements, revisionRef, pruneRefStatement} from './media.mjs';
+import {refStatements, refStatementsForIds, assetIdsIn, revisionRef, pruneRefStatement} from './media.mjs';
 
 const SNAPSHOT_GAP_MS = 10 * 60 * 1000;
 const KEEP_REVISIONS = 200;
@@ -30,9 +30,13 @@ async function loadDocs(env) {
   return Object.fromEntries(results.map(r => [r.id, {data: JSON.parse(r.data), rev: r.rev, updatedAt: r.updated_at, updatedBy: r.updated_by}]));
 }
 
+/* The latest publication, without its content (the whole site): the page
+   list, publish and the status poll need only its revisions and state, and
+   parsing the site on each of those requests is CPU that the Workers Free
+   limit (10 ms) cannot spare. */
 async function latestRelease(env) {
-  const row = await env.DB.prepare('SELECT id, data, revs, note, created_at, created_by, deploy_status, deploy_detail FROM releases ORDER BY id DESC LIMIT 1').first();
-  return row ? {...row, data: JSON.parse(row.data), revs: JSON.parse(row.revs)} : null;
+  const row = await env.DB.prepare('SELECT id, revs, note, created_at, created_by, deploy_status, deploy_detail FROM releases ORDER BY id DESC LIMIT 1').first();
+  return row ? {...row, revs: JSON.parse(row.revs)} : null;
 }
 
 export async function listDocs(request, env) {
@@ -112,19 +116,28 @@ export async function getRevision(request, env, id, revId) {
 
 /* Put an earlier version back into the draft. The current draft is kept in
    history first, so a restore can itself be undone. Nothing is published. */
-async function restoreInto(env, session, id, data, label) {
+/* Statements that put an earlier version of one page back into its draft.
+   The current draft is copied into history by SQL (not read and parsed
+   here), and its file index is copied from the draft's own entries: only
+   the version being restored is validated and scanned. Workers Free allows
+   10 ms of CPU per request, and a whole-site restore touches seven pages. */
+function restoreStatements(env, session, id, currentRev, data, t) {
   const {value} = validateDoc(id, data, {mode: 'draft'});
-  const current = await env.DB.prepare('SELECT data, rev, updated_at, updated_by FROM documents WHERE id = ?').bind(id).first();
-  const t = now();
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(id, current.rev, current.data, t, session.user.id, 'restore'),
-    ...refStatements(env, revisionRef(id, current.rev), JSON.parse(current.data)),
-    env.DB.prepare('UPDATE documents SET data = ?, rev = rev + 1, updated_at = ?, updated_by = ? WHERE id = ?')
-      .bind(JSON.stringify(value), t, session.user.id, id),
+  const prevRef = revisionRef(id, currentRev);
+  return [
+    env.DB.prepare(`INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind)
+      SELECT id, rev, data, ?, ?, 'restore' FROM documents WHERE id = ? AND rev = ?`).bind(t, session.user.id, id, currentRev),
+    env.DB.prepare('DELETE FROM media_refs WHERE ref = ?').bind(prevRef),
+    env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) SELECT asset_id, ? FROM media_refs WHERE ref = ?').bind(prevRef, `draft:${id}`),
+    env.DB.prepare('UPDATE documents SET data = ?, rev = rev + 1, updated_at = ?, updated_by = ? WHERE id = ? AND rev = ?')
+      .bind(JSON.stringify(value), t, session.user.id, id, currentRev),
     ...refStatements(env, `draft:${id}`, value),
-  ]);
-  await audit(env, session.user.id, 'restore', `${id} from ${label}`);
+  ];
+}
+
+async function currentRevs(env) {
+  const {results} = await env.DB.prepare('SELECT id, rev FROM documents').all();
+  return Object.fromEntries(results.map(r => [r.id, r.rev]));
 }
 
 export async function restoreRevision(request, env, id, revId) {
@@ -132,7 +145,10 @@ export async function restoreRevision(request, env, id, revId) {
   const session = await requireSession(request, env);
   const row = await env.DB.prepare('SELECT data FROM revisions WHERE doc_id = ? AND id = ?').bind(id, revId).first();
   if (!row) throw new HttpError(404, 'That version no longer exists.');
-  await restoreInto(env, session, id, JSON.parse(row.data), `revision ${revId}`);
+  const revs = await currentRevs(env);
+  if (revs[id] == null) throw new HttpError(404, 'Unknown page.');
+  await env.DB.batch(restoreStatements(env, session, id, revs[id], JSON.parse(row.data), now()));
+  await audit(env, session.user.id, 'restore', `${id} from revision ${revId}`);
   return json({ok: true});
 }
 
@@ -145,13 +161,40 @@ export async function listReleases(request, env) {
 
 export async function restoreRelease(request, env, releaseId) {
   const session = await requireSession(request, env);
-  const row = await env.DB.prepare('SELECT data FROM releases WHERE id = ?').bind(releaseId).first();
-  if (!row) throw new HttpError(404, 'That publication no longer exists.');
-  const data = JSON.parse(row.data);
+  const rel = await env.DB.prepare('SELECT revs FROM releases WHERE id = ?').bind(releaseId).first();
+  if (!rel) throw new HttpError(404, 'That publication no longer exists.');
+  const relRevs = JSON.parse(rel.revs);
   const body = await readJson(request, 4096).catch(() => ({}));
   const ids = Array.isArray(body.docs) && body.docs.length ? body.docs.filter(d => DOC_IDS.includes(d)) : DOC_IDS;
-  for (const id of ids) if (data[id]) await restoreInto(env, session, id, data[id], `release ${releaseId}`);
-  return json({ok: true, restored: ids});
+  const revs = await currentRevs(env);
+  // A page whose draft is still at the revision that publication froze is
+  // already that version: nothing to restore.
+  const todo = ids.filter(id => revs[id] != null && relRevs[id] != null && revs[id] !== relRevs[id]);
+  if (todo.length) {
+    // Each page as published is kept in history; read just those pages
+    // rather than parsing the whole site. Older publications (the import)
+    // have no such copy, and are read from the publication itself.
+    const pages = await publishedPages(env, todo.map(id => [id, relRevs[id]]));
+    const missing = todo.filter(id => !(id in pages));
+    if (missing.length) {
+      const full = JSON.parse((await env.DB.prepare('SELECT data FROM releases WHERE id = ?').bind(releaseId).first()).data);
+      for (const id of missing) if (full[id]) pages[id] = JSON.stringify(full[id]);
+    }
+    const t = now();
+    await env.DB.batch(todo.filter(id => id in pages).flatMap(id => restoreStatements(env, session, id, revs[id], JSON.parse(pages[id]), t)));
+    await audit(env, session.user.id, 'restore', `${todo.join(', ')} from release ${releaseId}`);
+  }
+  return json({ok: true, restored: todo});
+}
+
+/* The JSON of pages exactly as they were published, from history, for the
+   given [page, revision] pairs: {page: json}. Pages without a copy are left out. */
+async function publishedPages(env, pairs) {
+  if (!pairs.length) return {};
+  const where = pairs.map(() => '(doc_id = ? AND rev = ?)').join(' OR ');
+  const {results} = await env.DB.prepare(`SELECT doc_id, data FROM revisions WHERE kind = 'publish' AND (${where}) ORDER BY id`)
+    .bind(...pairs.flat()).all();
+  return Object.fromEntries(results.map(r => [r.doc_id, r.data]));
 }
 
 export async function publish(request, env) {
@@ -163,31 +206,55 @@ export async function publish(request, env) {
   if (last && Date.now() - Date.parse(last.created_at) < PUBLISH_COOLDOWN_MS && last.deploy_status === 'requested') {
     throw new HttpError(429, 'The website is already being updated. Please wait a minute before publishing again.');
   }
-  const docs = await loadDocs(env);
+  const {results: rows} = await env.DB.prepare('SELECT id, data, rev FROM documents').all();
+  const byId = Object.fromEntries(rows.map(r => [r.id, r]));
   const problems = [];
-  const snapshot = {};
   const revs = {};
   for (const id of DOC_IDS) {
-    if (!docs[id]) { problems.push({doc: id, path: '', message: 'This page has no content yet.'}); continue; }
-    const {value, errors} = validateDoc(id, docs[id].data, {mode: 'publish'});
-    for (const e of errors) problems.push({doc: id, ...e});
-    snapshot[id] = value;
-    revs[id] = docs[id].rev;
+    if (byId[id]) revs[id] = byId[id].rev;
+    else problems.push({doc: id, path: '', message: 'This page has no content yet.'});
   }
   if (problems.length) throw new HttpError(422, 'Some fields need attention before the site can be published.', {problems});
   if (last && JSON.stringify(last.revs) === JSON.stringify(revs)) throw new HttpError(409, 'There are no new changes to publish.');
 
+  // Only pages changed since the last publication are validated, serialized
+  // and scanned for files. The others are taken exactly as they were last
+  // published (kept in history), so publishing costs CPU in proportion to
+  // what changed, not to the size of the whole site (Workers Free: 10 ms).
+  const unchanged = last ? DOC_IDS.filter(id => last.revs[id] === revs[id]) : [];
+  const pageJson = await publishedPages(env, unchanged.map(id => [id, revs[id]]));
+  const reused = Object.keys(pageJson);
+  const pageIds = {};
+  for (const id of DOC_IDS) {
+    if (id in pageJson) continue;
+    const {value, errors} = validateDoc(id, JSON.parse(byId[id].data), {mode: 'publish'});
+    for (const e of errors) problems.push({doc: id, ...e});
+    pageJson[id] = JSON.stringify(value);
+    pageIds[id] = assetIdsIn(value);
+  }
+  if (problems.length) throw new HttpError(422, 'Some fields need attention before the site can be published.', {problems});
+  // Same JSON, in the same key order, as stringifying the whole snapshot.
+  const releaseJson = `{${DOC_IDS.map(id => `${JSON.stringify(id)}:${pageJson[id]}`).join(',')}}`;
+
   const t = now();
   const inserted = await env.DB.prepare('INSERT INTO releases (data, revs, note, created_at, created_by, deploy_status) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
-    .bind(JSON.stringify(snapshot), JSON.stringify(revs), note || null, t, session.user.id, 'requested').first();
+    .bind(releaseJson, JSON.stringify(revs), note || null, t, session.user.id, 'requested').first();
   const releaseId = inserted.id;
+  const releaseRef = `release:${releaseId}`;
+  const changed = DOC_IDS.filter(id => !reused.includes(id));
+  const releaseIds = new Set(changed.flatMap(id => [...pageIds[id]]));
   await env.DB.batch([
-    ...DOC_IDS.flatMap(id => [
+    // A history copy of each page as published (unchanged pages have one).
+    ...changed.flatMap(id => [
       env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(id, revs[id], JSON.stringify(snapshot[id]), t, session.user.id, 'publish'),
-      ...refStatements(env, revisionRef(id, revs[id]), snapshot[id]),
+        .bind(id, revs[id], pageJson[id], t, session.user.id, 'publish'),
+      ...refStatementsForIds(env, revisionRef(id, revs[id]), pageIds[id]),
     ]),
-    ...refStatements(env, `release:${releaseId}`, snapshot),
+    // The files this publication uses: scanned for changed pages, copied
+    // from the history copy's index for the others.
+    ...refStatementsForIds(env, releaseRef, releaseIds),
+    ...reused.map(id => env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) SELECT asset_id, ? FROM media_refs WHERE ref = ?')
+      .bind(releaseRef, revisionRef(id, revs[id]))),
   ]);
 
   const deploy = await triggerDeploy(env, releaseId);
@@ -257,7 +324,12 @@ export async function publishStatus(request, env) {
 /* Read by the website build. Published content is public by definition;
    drafts never leave the CMS. */
 export async function publicRelease(request, env) {
-  const last = await latestRelease(env);
+  const last = await env.DB.prepare('SELECT id, data, created_at FROM releases ORDER BY id DESC LIMIT 1').first();
   if (!last) throw new HttpError(404, 'Nothing has been published yet.');
-  return json({release: {id: last.id, createdAt: last.created_at}, docs: last.data}, 200, {'Cache-Control': 'no-store'});
+  // The stored content is already JSON (written by JSON.stringify at publish):
+  // it is passed through as is, not parsed and serialized again.
+  const head = JSON.stringify({release: {id: last.id, createdAt: last.created_at}});
+  return new Response(`${head.slice(0, -1)},"docs":${last.data}}`, {
+    headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'},
+  });
 }
