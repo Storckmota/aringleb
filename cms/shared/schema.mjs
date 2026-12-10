@@ -67,6 +67,36 @@ const reel = {
 
 const link = {label: text('Text', {max: 60}), url: url('Link')};
 
+/* A News article. Drafts live in the CMS only: publishing sends just the
+   articles marked "On the website", and of those only what the website
+   shows (cms/shared/news.mjs, publicNews). The Instagram source (link,
+   caption, video) is the material the AI drafts from; the website shows the
+   link as "Original post on Instagram", never the caption or the video. */
+export const ARTICLE_STATUS = [
+  {value: 'draft', label: 'Draft (not on the website)'},
+  {value: 'live', label: 'On the website'},
+];
+
+const article = {
+  status: select('Status', ARTICLE_STATUS),
+  title: text('Title', {max: 140}),
+  slug: text('Web address', {max: 80, format: 'slug', hint: 'The end of the article’s address, aringleb.com/press/…/. Lowercase letters, numbers and hyphens.'}),
+  date: text('Date', {max: 10, format: 'date'}),
+  summary: text('Summary', {max: 300, multiline: true, hint: 'One or two sentences, shown under the title and in the list of articles.'}),
+  body: text('Article text', {max: 10000, multiline: true, hint: 'Leave an empty line between paragraphs.'}),
+  cover: image('Cover photo', {widths: [720, 1400], ratio: 16 / 9, hint: 'Shown at the top of the article and in the list of articles.'}),
+  source: group('Instagram post', {
+    url: url('Link to the Instagram post', {optional: true, kinds: ['external'], format: 'instagram'}),
+    caption: text('Caption', {max: 2200, multiline: true, optional: true}),
+    video: video('Video (MP4)', {optional: true}),
+  }),
+};
+
+/* Articles stay in one document so drafts, autosave, History and Publish
+   work exactly as for the pages. The cap keeps that document well inside
+   the Workers Free CPU limit on every autosave (cms/README.md, "News"). */
+export const MAX_ARTICLES = 40;
+
 export const PAGES = {
   home: {label: 'Home', path: '/', template: 'index.html'},
   press: {label: 'Press', path: '/press/', template: 'press/index.html'},
@@ -75,7 +105,7 @@ export const PAGES = {
   contact: {label: 'Contact', path: '/contact/', template: 'contact/index.html'},
 };
 
-export const DOC_IDS = [...Object.keys(PAGES), 'site', 'tracking'];
+export const DOC_IDS = [...Object.keys(PAGES), 'site', 'tracking', 'news'];
 
 export const SCHEMA = {
   home: group('Home', {
@@ -275,6 +305,12 @@ export const SCHEMA = {
       enabled: toggle('Active'),
       id: trackingId('Pixel ID', '^[0-9]{10,20}$', '123456789012345', {optional: true}),
     }),
+  }),
+
+  // `liveWhen`: an article is checked like a page only once it is marked
+  // "On the website"; a draft can be published around, half-finished.
+  news: group('News', {
+    articles: list('Articles', 'Article', article, {min: 0, max: MAX_ARTICLES, liveWhen: 'status'}),
   }),
 };
 

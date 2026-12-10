@@ -136,7 +136,7 @@ export function thumbOf(value) {
 
 /* ---------------- picker ---------------- */
 
-function dropZone({accept, label, onFiles}) {
+export function dropZone({accept, label, onFiles}) {
   const input = h('input', {type: 'file', accept, class: 'sr-only', onchange: () => input.files.length && onFiles([...input.files])});
   const zone = h('label', {class: 'drop'}, input, icon(accept.includes('video') ? 'photo' : 'image'),
     h('strong', {text: label}), h('span', {text: 'or drag a file here'}));
@@ -150,7 +150,7 @@ function dropZone({accept, label, onFiles}) {
   return zone;
 }
 
-function progressBar() {
+export function progressBar() {
   const bar = h('div', {class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0'}, h('span'));
   bar.set = (f, label) => {
     bar.firstChild.style.width = `${Math.round(f * 100)}%`;

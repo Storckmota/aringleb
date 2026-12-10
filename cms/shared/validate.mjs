@@ -8,10 +8,13 @@
    mode 'draft'   type and size checks only; empty fields are allowed, so
                   half-finished work can always be saved.
    mode 'publish' additionally requires every non-optional field, list
-                  minimums and alt text on non-decorative images. */
+                  minimums and alt text on non-decorative images. A list
+                  with `liveWhen` (News) applies this only to items marked
+                  "live": a draft article never blocks publishing the site. */
 
 import {SCHEMA} from './schema.mjs';
 import {safeUrl} from './render.mjs';
+import {SLUG, isInstagramPost, isIsoDate} from './news.mjs';
 
 export const MEDIA_PATH = /^\/media\/[a-f0-9]{16,64}(?:-w\d{2,4})?\.(?:webp|jpg|png|avif|mp4)$/;
 export const LEGACY_IMAGE_PATH = /^\/assets\/img\/[A-Za-z0-9_.-]+\.(?:webp|avif|jpg|jpeg|png)$/;
@@ -19,10 +22,18 @@ export const LEGACY_VIDEO_PATH = /^\/assets\/video\/[A-Za-z0-9_.-]+\.mp4$/;
 const KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const EMAIL = /^[^\s@<>()"',;:]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 
+// One scan finds whether any cleaning is needed; clean text (nearly all of
+// it) is then returned as is. Long News articles make this the hot path of
+// an autosave (Workers Free: 10 ms of CPU).
+const DIRTY = /[\u0000-\u0009\u000b-\u001f\u007f‪-‮⁦-⁩]/;
+const DIRTY_ONE_LINE = /[\u0000-\u001f\u007f‪-‮⁦-⁩]/;
+
 function cleanString(s, {multiline = false} = {}) {
   // Keep tabs out, newlines only where allowed; drop other control and
   // bidi-override characters that could disguise text.
-  let out = String(s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f‪-‮⁦-⁩]/g, '').replace(/\t/g, ' ');
+  let out = String(s);
+  if (!(multiline ? DIRTY : DIRTY_ONE_LINE).test(out)) return out;
+  out = out.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f‪-‮⁦-⁩]/g, '').replace(/\t/g, ' ');
   if (!multiline) out = out.replace(/\n+/g, ' ');
   return out;
 }
@@ -42,10 +53,11 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
   const schema = SCHEMA[docId];
   if (!schema) return {value: null, errors: [{path: '', message: `Unknown document "${docId}".`}]};
   const errors = [];
-  const strict = mode === 'publish';
   const err = (path, message) => errors.push({path, message});
 
-  function check(node, value, path, siblings) {
+  // `strict` is per branch: a News draft inside a publish check is checked
+  // like a draft.
+  function check(node, value, path, siblings, strict = mode === 'publish') {
     const label = node.label || path;
     // A conditional field is only required when its sibling says so.
     let required = !node.optional;
@@ -63,7 +75,7 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
         if (value != null && src !== value) err(path, `${label} has the wrong shape.`);
         const out = {};
         for (const [k, child] of Object.entries(node.fields)) {
-          const v = check(child, src[k], path ? `${path}.${k}` : k, src);
+          const v = check(child, src[k], path ? `${path}.${k}` : k, src, strict);
           if (v !== undefined) out[k] = v;
         }
         return out;
@@ -86,8 +98,9 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
           }
           seen.add(key);
           const out = {_key: key};
+          const itemStrict = node.liveWhen ? strict && src[node.liveWhen] === 'live' : strict;
           for (const [k, child] of Object.entries(node.item)) {
-            const v = check(child, src[k], `${p}.${k}`, src);
+            const v = check(child, src[k], `${p}.${k}`, src, itemStrict);
             if (v !== undefined) out[k] = v;
           }
           return out;
@@ -99,6 +112,8 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
         if (v.length > node.max) err(path, `${label} is too long (${v.length} of ${node.max} characters).`);
         if (strict && required && !v.trim()) err(path, `${label} is empty.`);
         if (v && node.format === 'email' && !EMAIL.test(v)) err(path, `${label} is not a valid email address.`);
+        if (v && node.format === 'slug' && !SLUG.test(v)) err(path, `${label} can only use lowercase letters, numbers and single hyphens, e.g. miami-marine-stadium.`);
+        if (v && node.format === 'date' && !isIsoDate(v)) err(path, `${label} must be a date like 2026-12-09.`);
         return v.slice(0, node.max);
       }
       case 'rich': {
@@ -132,6 +147,7 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
         if (!v) { err(path, `${label} is not a valid link. Use a full address starting with https://, or a page of this site starting with /.`); return ''; }
         if (node.kinds && !node.kinds.includes(urlKind(v))) err(path, `${label} must be ${node.kinds.includes('external') ? 'a full web address starting with https://' : 'a link of another kind'}.`);
         if (urlKind(v) === 'external' && !/^https?:\/\//.test(v)) err(path, `${label} must start with https://.`);
+        if (node.format === 'instagram' && !isInstagramPost(v)) err(path, `${label} must be the link of an Instagram post, like https://www.instagram.com/reel/…/ or …/p/…/.`);
         return v;
       }
       case 'image': {
@@ -201,11 +217,24 @@ export function validateDoc(docId, data, {mode = 'draft'} = {}) {
   }
 
   const value = check(schema, data, '');
+  const strict = mode === 'publish';
 
   if (docId === 'tracking') {
     for (const k of ['gtm', 'ga4', 'googleAds', 'metaPixel']) {
       if (strict && value[k]?.enabled && !value[k]?.id) err(`${k}.id`, `${SCHEMA.tracking.fields[k].label} is switched on but has no ID.`);
     }
+  }
+  if (docId === 'news') {
+    // Two articles can never share an address. Shown on the later one while
+    // editing; it blocks publishing only when one of the two is on the
+    // website (two drafts may clash until one of them goes live).
+    const bySlug = new Map();
+    value.articles.forEach((a, i) => {
+      if (!a.slug) return;
+      if (!bySlug.has(a.slug)) { bySlug.set(a.slug, i); return; }
+      const other = value.articles[bySlug.get(a.slug)];
+      if (!strict || a.status === 'live' || other.status === 'live') err(`articles.${i}.slug`, `Another article (“${other.title || 'untitled'}”) already uses this web address.`);
+    });
   }
   return {value, errors};
 }

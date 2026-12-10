@@ -11,7 +11,12 @@
      2. otherwise → cms/content/*.json, the migrated production content.
    Images and videos uploaded through the CMS (/media/…) are downloaded and
    shipped inside the deploy, so the public site never depends on the CMS
-   being up. */
+   being up.
+
+   News: every article marked "On the website" gets its own page at
+   /press/<slug>/ (the built Press page with the article as its <main>) and
+   an entry in the list in the Press page's Blog section and in the sitemap.
+   Drafts are dropped here as well as in the Worker (publicNews). */
 
 import {readFile} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
@@ -21,6 +26,7 @@ import {renderDocument, stripCmsAttributes} from '../shared/render.mjs';
 import {validateDoc, collectMedia, MEDIA_PATH} from '../shared/validate.mjs';
 import {PAGES, DOC_IDS} from '../shared/schema.mjs';
 import {trackingConfig, trackingActive} from '../shared/tracking.mjs';
+import {publicNews, liveArticles, renderListing, renderArticlePage, renderSitemapPaths, articlePath} from '../shared/news.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE_ORIGIN = 'https://aringleb.com';
@@ -67,6 +73,7 @@ export function renderPage(html, pageId, docs, {release = null, origin = SITE_OR
     isHome: pageId === 'home',
     escapeRcdata: true,
   });
+  if (pageId === 'press') renderListing(document, docs.news);
   stripCmsAttributes(document);
   const head = document.head;
   if (tracking) {
@@ -106,8 +113,16 @@ export function renderPage(html, pageId, docs, {release = null, origin = SITE_OR
   return document.toString();
 }
 
-export function renderSitemap(origin = SITE_ORIGIN) {
-  const paths = Object.values(PAGES).map(p => p.path);
+/* One article's page, from the built Press page (its final HTML, with the
+   hashed CSS and JS of the deploy). */
+export function renderArticle(pressHtml, article, docs, {origin = SITE_ORIGIN} = {}) {
+  const {document} = parseHTML(pressHtml);
+  renderArticlePage(document, {article, articles: liveArticles(docs.news), press: docs.press, site: docs.site, origin, escapeRcdata: true});
+  return document.toString();
+}
+
+export function renderSitemap(origin = SITE_ORIGIN, news = null) {
+  const paths = [...Object.values(PAGES).map(p => p.path), ...renderSitemapPaths(news)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(p => `<url><loc>${origin}${p}</loc></url>`).join('')}</urlset>`;
 }
 
@@ -123,6 +138,7 @@ export function cmsPlugin({env = process.env} = {}) {
       const source = env.CMS_API_URL ? await loadRemoteContent(env.CMS_API_URL) : await loadLocalContent();
       release = source.release;
       docs = validateAll(source.docs);
+      docs.news = publicNews(docs.news);
       const used = new Set();
       for (const id of DOC_IDS) for (const ref of collectMedia(docs[id])) if (MEDIA_PATH.test(ref)) used.add(ref);
       mediaFiles = [];
@@ -143,9 +159,21 @@ export function cmsPlugin({env = process.env} = {}) {
         return renderPage(html, pageId, docs, {release, origin: env.SITE_ORIGIN || SITE_ORIGIN});
       },
     },
-    generateBundle() {
-      for (const f of mediaFiles) this.emitFile({type: 'asset', fileName: f.fileName, source: f.source});
-      this.emitFile({type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(env.SITE_ORIGIN || SITE_ORIGIN)});
+    // 'post': the built HTML pages are in the bundle only after Vite's own
+    // HTML plugin has run.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const origin = env.SITE_ORIGIN || SITE_ORIGIN;
+        for (const f of mediaFiles) this.emitFile({type: 'asset', fileName: f.fileName, source: f.source});
+        this.emitFile({type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(origin, docs.news)});
+        const articles = liveArticles(docs.news);
+        if (!articles.length) return;
+        const press = bundle['press/index.html'];
+        if (!press) throw new Error('The Press page is missing from the build; articles need it');
+        const html = String(press.source);
+        for (const a of articles) this.emitFile({type: 'asset', fileName: `${articlePath(a).slice(1)}index.html`, source: renderArticle(html, a, docs, {origin})});
+      },
     },
   };
 }

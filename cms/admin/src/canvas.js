@@ -14,6 +14,7 @@
 
 import {renderDocument, readText, writeText, parseAttrSpec} from '../../shared/render.mjs';
 import {PAGES} from '../../shared/schema.mjs';
+import {renderListing, renderArticlePage, liveArticles} from '../../shared/news.mjs';
 import {splitRef, fieldAt, getIn} from './model.js';
 import {wireRich} from './forms.js';
 import canvasCss from './canvas.css?raw';
@@ -29,11 +30,15 @@ async function template(pageId) {
   return templateCache.get(pageId);
 }
 
-export async function pageHtml(pageId, docs, {editor = true} = {}) {
+/* `article`: an article of the News draft, shown as its own page (the Press
+   page with the article as its content), as the build makes it. */
+export async function pageHtml(pageId, docs, {editor = true, article = null} = {}) {
   const doc = new DOMParser().parseFromString(await template(pageId), 'text/html');
   renderDocument(doc, {page: docs[pageId], site: docs.site, docs, vars: {$tracking: false}}, {
     page: pageId, path: PAGES[pageId].path, isHome: pageId === 'home', editor,
   });
+  if (pageId === 'press' && article) renderArticlePage(doc, {article, articles: liveArticles(docs.news), press: docs.press, site: docs.site, origin: location.origin});
+  else if (pageId === 'press') renderListing(doc, docs.news, {editor});
   doc.documentElement.setAttribute('data-cms-editing', editor ? 'edit' : 'preview');
   return `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`;
 }

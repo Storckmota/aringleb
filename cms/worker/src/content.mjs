@@ -7,19 +7,48 @@
    pause (10 min) or by another person, on every restore, and on publish —
    enough to go back without filling the database with keystrokes.
    Publishing: all drafts are validated strictly, frozen into an immutable
-   release, and the website rebuild is requested once. */
+   release, and the website rebuild is requested once.
+   News: the history copy of the news document keeps every article, so a
+   restore brings drafts back too; the release (what the website build
+   reads) gets only the articles marked "On the website" (publicNews). */
 
 import {HttpError, json, readJson, now, audit} from './http.mjs';
-import {requireSession} from './auth.mjs';
+import {requireSession, sha256Hex} from './auth.mjs';
 import {validateDoc} from '../../shared/validate.mjs';
 import {DOC_IDS} from '../../shared/schema.mjs';
 import {trackingWarnings} from '../../shared/tracking.mjs';
+import {publicNews, newsFingerprint} from '../../shared/news.mjs';
 import {isDevelopment} from './config.mjs';
 import {refStatements, refStatementsForIds, assetIdsIn, revisionRef, pruneRefStatement} from './media.mjs';
 
 const SNAPSHOT_GAP_MS = 10 * 60 * 1000;
 const KEEP_REVISIONS = 200;
 const PUBLISH_COOLDOWN_MS = 60 * 1000;
+
+/* The revision a publication froze for a document. Publications made before
+   a document existed (News, added after the import) do not list it: it was
+   then at revision 1, its seeded empty state, so that is what they mean. */
+const ADDED_LATER = ['news'];
+export function releasedRev(revs, id) {
+  return revs?.[id] ?? (ADDED_LATER.includes(id) ? 1 : undefined);
+}
+
+/* News is one document for drafts and published articles alike, so every
+   draft edit gives it a new revision. The website shows only its articles
+   marked "On the website" (publicNews), so News counts as changed when that
+   part differs from what the latest publication put on the website, whose
+   hash each publication keeps (none: a publication from before News, when
+   there were no articles). Editing a draft is saved and not offered for
+   publishing: a rebuild would change nothing on the website. The hash is of
+   the stored draft, here, on save and at publish alike. */
+const newsPublicHash = news => sha256Hex(newsFingerprint(news));
+let emptyNewsHash;
+const releasedNewsHash = release => release.news_public ?? (emptyNewsHash ??= newsPublicHash({articles: []}));
+
+async function newsUnpublished(env, news) {
+  const release = await latestRelease(env);
+  return Boolean(release) && await newsPublicHash(news) !== await releasedNewsHash(release);
+}
 
 function assertDocId(id) {
   if (!DOC_IDS.includes(id)) throw new HttpError(404, 'Unknown page.');
@@ -35,7 +64,7 @@ async function loadDocs(env) {
    parsing the site on each of those requests is CPU that the Workers Free
    limit (10 ms) cannot spare. */
 async function latestRelease(env) {
-  const row = await env.DB.prepare('SELECT id, revs, note, created_at, created_by, deploy_status, deploy_detail FROM releases ORDER BY id DESC LIMIT 1').first();
+  const row = await env.DB.prepare('SELECT id, revs, note, created_at, created_by, deploy_status, deploy_detail, news_public FROM releases ORDER BY id DESC LIMIT 1').first();
   return row ? {...row, revs: JSON.parse(row.revs)} : null;
 }
 
@@ -43,7 +72,12 @@ export async function listDocs(request, env) {
   await requireSession(request, env);
   const docs = await loadDocs(env);
   const release = await latestRelease(env);
-  const changed = DOC_IDS.filter(id => docs[id] && release && release.revs[id] !== docs[id].rev);
+  const changed = [];
+  for (const id of DOC_IDS) {
+    if (!docs[id] || !release || releasedRev(release.revs, id) === docs[id].rev) continue;
+    if (id === 'news' && await newsPublicHash(docs.news.data) === await releasedNewsHash(release)) continue;
+    changed.push(id);
+  }
   return json({
     docs,
     release: release && {id: release.id, createdAt: release.created_at, note: release.note, deployStatus: release.deploy_status},
@@ -72,7 +106,14 @@ export async function saveDoc(request, env, id) {
   if (quietFor > SNAPSHOT_GAP_MS || current.updated_by !== session.user.id) {
     statements.push(env.DB.prepare('INSERT INTO revisions (doc_id, rev, data, created_at, created_by, kind) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(id, current.rev, current.data, current.updated_at, current.updated_by, 'save'));
-    statements.push(...refStatements(env, revisionRef(id, current.rev), JSON.parse(current.data)));
+    // The files of the version kept are those of the draft it was: copied
+    // from the draft's index by SQL (this batch replaces that index only
+    // further down) rather than parsed and scanned again here, which a large
+    // News document would pay for in CPU time.
+    const prevRef = revisionRef(id, current.rev);
+    statements.push(
+      env.DB.prepare('DELETE FROM media_refs WHERE ref = ?').bind(prevRef),
+      env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) SELECT asset_id, ? FROM media_refs WHERE ref = ?').bind(prevRef, `draft:${id}`));
   }
   // The rev check in WHERE makes the write itself conditional, so two saves
   // racing past the check above cannot both succeed.
@@ -86,7 +127,10 @@ export async function saveDoc(request, env, id) {
   const results = await env.DB.batch(statements);
   if (!results[updateAt].meta.changes) throw new HttpError(409, 'This page was changed in another window. Reload to see the latest version.', {conflict: true});
   await prune(env, id);
-  const extra = id === 'tracking' ? {warnings: trackingWarnings(value)} : {};
+  const extra = id === 'tracking' ? {warnings: trackingWarnings(value)}
+    // Whether this save leaves something for Publish (see newsPublicHash).
+    : id === 'news' ? {unpublished: await newsUnpublished(env, value)}
+    : {};
   return json({rev: body.rev + 1, errors, updatedAt: t, ...extra});
 }
 
@@ -120,7 +164,7 @@ export async function getRevision(request, env, id, revId) {
    The current draft is copied into history by SQL (not read and parsed
    here), and its file index is copied from the draft's own entries: only
    the version being restored is validated and scanned. Workers Free allows
-   10 ms of CPU per request, and a whole-site restore touches seven pages. */
+   10 ms of CPU per request, and a whole-site restore touches every page. */
 function restoreStatements(env, session, id, currentRev, data, t) {
   const {value} = validateDoc(id, data, {mode: 'draft'});
   const prevRef = revisionRef(id, currentRev);
@@ -227,34 +271,48 @@ export async function publish(request, env) {
     else problems.push({doc: id, path: '', message: 'This page has no content yet.'});
   }
   if (problems.length) throw new HttpError(422, 'Some fields need attention before the site can be published.', {problems});
-  if (last && JSON.stringify(last.revs) === JSON.stringify(revs)) throw new HttpError(409, 'There are no new changes to publish.');
+  // News drafts parsed once here, reused below (CPU: News can be large).
+  const parsed = {};
+  const draftOf = id => parsed[id] ??= JSON.parse(byId[id].data);
+  const newsKept = last && releasedRev(last.revs, 'news') === revs.news;
+  const newsHash = newsKept ? await releasedNewsHash(last) : await newsPublicHash(draftOf('news'));
+  const sameOnWebsite = id => releasedRev(last.revs, id) === revs[id];
+  if (last && DOC_IDS.every(id => id === 'news' || sameOnWebsite(id)) && (newsKept || newsHash === await releasedNewsHash(last))) {
+    throw new HttpError(409, 'There are no new changes to publish. Draft articles are kept in the editor and are not published until they are set to “On the website”.');
+  }
 
   // Only pages changed since the last publication are validated, serialized
   // and scanned for files. The others are taken exactly as they were last
   // published (kept in history), so publishing costs CPU in proportion to
   // what changed, not to the size of the whole site (Workers Free: 10 ms).
-  const unchanged = last ? DOC_IDS.filter(id => last.revs[id] === revs[id]) : [];
+  const unchanged = last ? DOC_IDS.filter(id => releasedRev(last.revs, id) === revs[id]) : [];
   const pageJson = await publishedPages(env, unchanged.map(id => [id, revs[id]]));
   const reused = Object.keys(pageJson);
   const pageIds = {};
+  const values = {};
   for (const id of DOC_IDS) {
     if (id in pageJson) continue;
-    const {value, errors} = validateDoc(id, JSON.parse(byId[id].data), {mode: 'publish'});
+    const {value, errors} = validateDoc(id, draftOf(id), {mode: 'publish'});
     for (const e of errors) problems.push({doc: id, ...e});
     pageJson[id] = JSON.stringify(value);
     pageIds[id] = assetIdsIn(value);
+    values[id] = value;
   }
   if (problems.length) throw new HttpError(422, 'Some fields need attention before the site can be published.', {problems});
+  // News: the website gets only the articles marked "On the website", without
+  // the Instagram caption and video; drafts stay in the CMS.
+  const news = publicNews(values.news ?? JSON.parse(pageJson.news));
+  const releaseDoc = {...pageJson, news: JSON.stringify(news)};
   // Same JSON, in the same key order, as stringifying the whole snapshot.
-  const releaseJson = `{${DOC_IDS.map(id => `${JSON.stringify(id)}:${pageJson[id]}`).join(',')}}`;
+  const releaseJson = `{${DOC_IDS.map(id => `${JSON.stringify(id)}:${releaseDoc[id]}`).join(',')}}`;
 
   const t = now();
-  const inserted = await env.DB.prepare('INSERT INTO releases (data, revs, note, created_at, created_by, deploy_status) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
-    .bind(releaseJson, JSON.stringify(revs), note || null, t, session.user.id, 'requested').first();
+  const inserted = await env.DB.prepare('INSERT INTO releases (data, revs, note, created_at, created_by, deploy_status, news_public) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(releaseJson, JSON.stringify(revs), note || null, t, session.user.id, 'requested', newsHash).first();
   const releaseId = inserted.id;
   const releaseRef = `release:${releaseId}`;
   const changed = DOC_IDS.filter(id => !reused.includes(id));
-  const releaseIds = new Set(changed.flatMap(id => [...pageIds[id]]));
+  const releaseIds = new Set([...changed.filter(id => id !== 'news').flatMap(id => [...pageIds[id]]), ...assetIdsIn(news)]);
   await env.DB.batch([
     // A history copy of each page as published (unchanged pages have one).
     ...changed.flatMap(id => [
@@ -265,7 +323,7 @@ export async function publish(request, env) {
     // The files this publication uses: scanned for changed pages, copied
     // from the history copy's index for the others.
     ...refStatementsForIds(env, releaseRef, releaseIds),
-    ...reused.map(id => env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) SELECT asset_id, ? FROM media_refs WHERE ref = ?')
+    ...reused.filter(id => id !== 'news').map(id => env.DB.prepare('INSERT OR IGNORE INTO media_refs (asset_id, ref) SELECT asset_id, ? FROM media_refs WHERE ref = ?')
       .bind(releaseRef, revisionRef(id, revs[id]))),
   ]);
 

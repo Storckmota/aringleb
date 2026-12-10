@@ -129,29 +129,39 @@ async function hmac(env, text) {
   return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
 }
 
-async function makeToken(env, id, userId, exp) {
-  return `${id}.${userId}.${exp}.${await hmac(env, `${id}.${userId}.${exp}`)}`;
+/* A scope other than uploads ("gen": running an AI draft) is part of the
+   signed text, so a token for one can never be used for the other. */
+const signed = (scope, id, userId, exp) => `${scope ? `${scope}:` : ''}${id}.${userId}.${exp}`;
+
+export async function makeScopedToken(env, scope, id, userId, exp) {
+  return `${id}.${userId}.${exp}.${await hmac(env, signed(scope, id, userId, exp))}`;
 }
 
-async function checkToken(env, request, id) {
+export async function checkScopedToken(env, request, scope, id) {
+  const what = scope ? 'link' : 'upload link';
+  const invalid = scope ? 'Invalid link.' : 'Invalid upload.';
   const auth = request.headers.get('Authorization') || '';
   const m = /^Bearer ([a-f0-9]{32})\.(\d+)\.(\d+)\.([A-Za-z0-9_-]+)$/.exec(auth);
-  if (!m || m[1] !== id || Number(m[3]) < Date.now()) throw new HttpError(401, 'The upload link expired. Please try again.');
-  const expected = await hmac(env, `${m[1]}.${m[2]}.${m[3]}`);
-  if (expected.length !== m[4].length) throw new HttpError(401, 'Invalid upload.');
+  if (!m || m[1] !== id || Number(m[3]) < Date.now()) throw new HttpError(401, `The ${what} expired. Please try again.`);
+  const expected = await hmac(env, signed(scope, m[1], m[2], m[3]));
+  if (expected.length !== m[4].length) throw new HttpError(401, invalid);
   let diff = 0;
   for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ m[4].charCodeAt(i);
-  if (diff) throw new HttpError(401, 'Invalid upload.');
+  if (diff) throw new HttpError(401, invalid);
   return Number(m[2]);
 }
 
-/* CORS only for the upload PUTs, only for the editor's own origins. */
-export function uploadCors(env, request) {
+const makeToken = (env, id, userId, exp) => makeScopedToken(env, '', id, userId, exp);
+const checkToken = (env, request, id) => checkScopedToken(env, request, '', id);
+
+/* CORS only for the requests sent straight to the Worker (upload PUTs, AI
+   draft runs), only for the editor's own origins. */
+export function uploadCors(env, request, methods = 'PUT, OPTIONS') {
   const origin = request.headers.get('Origin');
   if (!origin || !isAllowedOrigin(env, request, origin) || origin === new URL(request.url).origin) return {};
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'PUT, OPTIONS',
+    'Access-Control-Allow-Methods': methods,
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '600',
     Vary: 'Origin',

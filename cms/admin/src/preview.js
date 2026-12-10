@@ -1,17 +1,24 @@
 /* Full-screen draft preview: the page exactly as it will be published,
-   without editing controls. Opened from the editor in a new tab. */
+   without editing controls. Opened from the editor in a new tab.
+   #press, #home, …: a page.  #article/<key>: an article of the News draft,
+   as its own page will look once it is on the website. */
 import {api} from './api.js';
 import {pageHtml} from './canvas.js';
 import {PAGES} from '../../shared/schema.mjs';
 
-const pageId = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+const hash = location.hash.slice(1);
+const articleKey = /^article\/([a-z0-9-]{1,40})$/.exec(hash)?.[1];
+const pageId = articleKey ? 'press' : PAGES[hash] ? hash : 'home';
 const msg = document.getElementById('msg');
 try {
   const res = await api('/api/docs');
   const docs = Object.fromEntries(Object.entries(res.docs).map(([k, v]) => [k, v.data]));
-  const html = await pageHtml(pageId, docs, {editor: false});
+  const article = articleKey ? docs.news?.articles?.find(a => a._key === articleKey) : null;
+  if (articleKey && !article) throw new Error('This article is not in the drafts any more.');
+  const html = await pageHtml(pageId, docs, {editor: false, article});
   // A small bar so a draft is never mistaken for the live site.
-  const bar = '<div style="position:fixed;z-index:2147483647;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#10291f;color:#fff;font:600 13px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.3)">Draft preview — not published</div>';
+  const label = article && article.status !== 'live' ? 'Draft preview — this article is not on the website' : 'Draft preview — not published';
+  const bar = `<div style="position:fixed;z-index:2147483647;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#10291f;color:#fff;font:600 13px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.3)">${label}</div>`;
   document.open();
   document.write(html.replace('</body>', `${bar}</body>`));
   document.close();

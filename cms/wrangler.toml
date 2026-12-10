@@ -10,11 +10,23 @@
 #                development D1 database and R2 bucket. Nothing is shared.
 #
 # Bindings the code expects: DB (D1), MEDIA (R2), ASSETS (static editor).
-# Variables (not secret): ALLOWED_ORIGINS, PASSWORD_LOGIN, MEDIA_QUOTA_MB, SITE_URL.
+# Variables (not secret): ALLOWED_ORIGINS, PASSWORD_LOGIN, MEDIA_QUOTA_MB, SITE_URL,
+#   and for AI drafts (News) optionally OPENROUTER_MODEL (default
+#   google/gemini-3.8-flash), GEMINI_MODEL (default gemini-3.8-flash) and
+#   AI_DAILY_LIMIT (default 25 drafts a day).
 # Secrets (never in this file, set with `wrangler secret put … [--env dev]`):
 #   UPLOAD_SECRET    HMAC key for upload tokens (32+ random characters)
 #   DEPLOY_HOOK_URL  Netlify build hook (production only; dev has none, so
 #                    publishing in dev saves the release and skips the rebuild)
+#   OPENROUTER_API_KEY  OpenRouter key for "Generate Draft" (optional; when
+#                    set, this route is used; it base64-encodes the video, so
+#                    it needs Workers Paid for its CPU, see cms/README.md)
+#   GEMINI_API_KEY   Google Gemini API key for "Generate Draft" (optional;
+#                    used when there is no OpenRouter key; fits Workers Free).
+#                    With neither, the editor says AI drafts are not set up.
+# Schema changes: apply new migrations to the D1 database before deploying
+# the Worker that needs them (production: `npm run db:migrate:remote`;
+# 0003 adds News).
 # CMS_API_URL is not a Worker setting: it is a Netlify build variable.
 
 name = "aringleb-cms"

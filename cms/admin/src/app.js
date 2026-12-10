@@ -12,9 +12,10 @@ import {pickImage, renderLibrary} from './media.js';
 import {passwordProblem} from '../../worker/src/auth.mjs';
 import {signInWithPasskey, registerPasskey, deviceLabel} from './passkey.js';
 import {writeText} from '../../shared/render.mjs';
+import {createNews} from './news.js';
 
 const root = document.getElementById('app');
-const DOC_LABEL = {...Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [k, v.label])), site: 'Site Settings', tracking: 'Tracking & Integrations'};
+const DOC_LABEL = {...Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [k, v.label])), site: 'Site Settings', tracking: 'Tracking & Integrations', news: 'News articles'};
 
 const state = {
   user: null,
@@ -25,6 +26,7 @@ const state = {
   dirty: new Set(),
   saving: new Set(),
   unpublished: new Set(),
+  draftOnly: false, // the last News save changed only drafts (nothing to publish)
   release: null,
   saveTimers: {},
   saveError: null,
@@ -78,7 +80,7 @@ async function enter(res) {
   setCsrf(res.csrf);
   state.user = res.user;
   await loadDocs();
-  if (location.hash.startsWith('#/invite/')) history.replaceState(null, '', '#/page/home');
+  if (location.hash.startsWith('#/invite/')) history.replaceState(null, '', '#/news/new');
   renderShell();
 }
 
@@ -235,7 +237,7 @@ const store = {
 };
 
 function pageUses(pageId, doc) {
-  return pageId === 'home' && doc === 'insights';
+  return (pageId === 'home' && doc === 'insights') || (pageId === 'press' && doc === 'news');
 }
 
 let refreshTimer;
@@ -257,7 +259,9 @@ function syncInspector(doc, path, value) {
 
 function markDirty(doc) {
   state.dirty.add(doc);
-  state.unpublished.add(doc);
+  // News: whether an edit reaches the website (only articles "On the website"
+  // do) is known once it is saved; the server answers with the save.
+  if (doc !== 'news') state.unpublished.add(doc);
   clearTimeout(state.saveTimers[doc]);
   state.saveTimers[doc] = setTimeout(() => save(doc), 900);
   updateStatus();
@@ -272,6 +276,10 @@ async function save(doc) {
   try {
     const res = await api(`/api/docs/${doc}`, {method: 'PUT', body: {rev: state.revs[doc], data: state.docs[doc]}});
     state.revs[doc] = res.rev;
+    if (typeof res.unpublished === 'boolean') {
+      state.unpublished[res.unpublished ? 'add' : 'delete'](doc);
+      state.draftOnly = !res.unpublished;
+    }
     state.serverErrors[doc] = res.errors || [];
     state.saveError = null;
     if (res.warnings) view.onWarnings?.(res.warnings);
@@ -313,7 +321,10 @@ const view = {};
 const isDev = () => state.environment === 'development';
 const DEV_NOTE = 'Development — not connected to aringleb.com. Publishing here saves a version in this test CMS only; the website does not change.';
 
+// News comes first: creating an article is the most frequent task, and the
+// screen the editor opens on.
 const NAV = [
+  ['News', [{route: 'news/new', label: 'Create an Article', icon: 'plus'}, {route: 'news', label: 'Articles', icon: 'page'}]],
   ['Pages', Object.entries(PAGES).map(([id, p]) => ({route: `page/${id}`, label: p.label, icon: 'page'}))],
   ['Settings', [{route: 'site', label: 'Site Settings', icon: 'gear'}, {route: 'tracking', label: 'Tracking & Integrations', icon: 'chart'}]],
   ['Library', [{route: 'media', label: 'Media', icon: 'photo'}, {route: 'history', label: 'History', icon: 'history'}]],
@@ -323,7 +334,7 @@ function renderShell() {
   const status = h('div', {class: 'status', role: 'status', 'aria-live': 'polite'});
   const publishBtn = h('button', {type: 'button', class: 'btn btn--primary btn--publish', onclick: openPublish}, 'Publish');
   const nav = h('nav', {class: 'sidenav', 'aria-label': 'Editor'},
-    h('a', {class: 'brand-link', href: '#/page/home'}, h('span', {class: 'brand', text: 'A — R'}), h('span', {class: 'brand-sub', text: 'Website editor'})),
+    h('a', {class: 'brand-link', href: '#/news/new'}, h('span', {class: 'brand', text: 'A — R'}), h('span', {class: 'brand-sub', text: 'Website editor'})),
     isDev() ? h('p', {class: 'env-note', role: 'note', text: DEV_NOTE}) : null,
     NAV.map(([group, items]) => h('div', {class: 'nav-group'}, h('p', {class: 'nav-h', text: group}),
       items.map(i => h('a', {href: `#/${i.route}`, class: 'nav-link', dataset: {route: i.route}}, icon(i.icon), h('span', {text: i.label}), h('span', {class: 'dot', title: 'Unpublished changes', hidden: true}))))),
@@ -350,6 +361,7 @@ function renderShell() {
   view.tools = tools;
   view.main = main;
   view.nav = nav;
+  view.news = createNews({state, store, view, flushSaves, updateStatus});
   window.onhashchange = route;
   route();
   pollStatus();
@@ -363,11 +375,13 @@ function updateStatus() {
   else if (state.saving.size) { s.classList.add('is-busy'); s.textContent = 'Saving…'; }
   else if (state.saveError) { s.classList.add('is-error'); s.textContent = `Not saved yet — retrying. ${state.saveError}`; }
   else if (state.dirty.size) { s.textContent = 'Unsaved changes…'; }
-  else { s.classList.add('is-ok'); s.textContent = state.unpublished.size ? 'Draft saved' : isDev() ? 'Everything is published (development only)' : 'Everything is published'; }
+  else { s.classList.add('is-ok'); s.textContent = state.unpublished.size || state.draftOnly ? 'Draft saved' : isDev() ? 'Everything is published (development only)' : 'Everything is published'; }
   const n = state.unpublished.size;
   view.publishBtn.disabled = n === 0;
   view.publishBtn.textContent = n ? `Publish${n ? ` (${n})` : ''}` : 'Published';
-  view.publishBtn.title = n ? `Unpublished changes on: ${[...state.unpublished].map(d => DOC_LABEL[d]).join(', ')}` : 'The website shows the latest version';
+  view.publishBtn.title = n ? `Unpublished changes on: ${[...state.unpublished].map(d => DOC_LABEL[d]).join(', ')}`
+    : state.draftOnly ? 'The website shows the latest version. Draft articles stay in the editor until they are set to “On the website”.'
+    : 'The website shows the latest version';
   for (const link of view.nav.querySelectorAll('.nav-link')) {
     const r = link.dataset.route;
     const doc = r.startsWith('page/') ? r.slice(5) : r;
@@ -378,8 +392,10 @@ function updateStatus() {
 function route() {
   if (INVITE.test(location.hash)) return; // handled by the invite screen
   document.body.classList.remove('nav-open');
-  const r = (location.hash.replace(/^#\/?/, '') || 'page/home');
-  for (const a of view.nav.querySelectorAll('.nav-link')) a.toggleAttribute('aria-current', a.dataset.route === r) && a.setAttribute('aria-current', 'page');
+  const r = (location.hash.replace(/^#\/?/, '') || 'news/new');
+  // An open article highlights "Articles".
+  const navRoute = /^news\/[a-z0-9-]+$/.test(r) && r !== 'news/new' ? 'news' : r;
+  for (const a of view.nav.querySelectorAll('.nav-link')) a.toggleAttribute('aria-current', a.dataset.route === navRoute) && a.setAttribute('aria-current', 'page');
   view.canvas = null;
   view.rerenderSide = null;
   view.rerenderScreen = null;
@@ -391,7 +407,10 @@ function route() {
   if (r === 'tracking') return trackingScreen();
   if (r === 'media') { view.title.textContent = 'Media'; document.title = 'Media · Aringleb CMS'; view.main.className = 'main main--screen'; const box = h('div', {class: 'screen'}); view.main.replaceChildren(box); return renderLibrary(box); }
   if (r === 'history') return historyScreen();
-  location.hash = '#/page/home';
+  if (r === 'news') return view.news.articlesScreen();
+  if (r === 'news/new') return view.news.articleScreen(null);
+  if (/^news\/[a-z0-9-]{1,40}$/.test(r)) return view.news.articleScreen(r.slice(5));
+  location.hash = '#/news/new';
 }
 
 /* ------------------------------------------------------------ page editor */
@@ -570,7 +589,7 @@ async function historyScreen() {
     h('div', {}, h('strong', {text: `#${r.id} ${r.note ? `— ${r.note}` : ''}`}), h('span', {class: 'muted', text: `${relTime(r.created_at)}${r.by ? ` by ${r.by}` : ''} · ${statusText[r.deploy_status] || r.deploy_status}${i === 0 ? ' · current' : ''}`}),
       r.deploy_status === 'failed' && r.deploy_detail ? h('span', {class: 'field-error', text: r.deploy_detail}) : null),
     h('button', {type: 'button', class: 'btn btn--sm', onclick: async () => {
-      if (!(await confirmDialog({title: `Restore publication #${r.id}?`, message: 'All pages, settings and tracking go back to how they were in that publication, as drafts. Your current drafts stay in History. The website does not change until you publish.', confirm: 'Restore as draft'}))) return;
+      if (!(await confirmDialog({title: `Restore publication #${r.id}?`, message: 'All pages, articles, settings and tracking go back to how they were in that publication, as drafts. Your current drafts stay in History. The website does not change until you publish.', confirm: 'Restore as draft'}))) return;
       await flushSaves();
       await api(`/api/releases/${r.id}/restore`, {method: 'POST', body: {}});
       await loadDocs();
@@ -623,6 +642,7 @@ async function openPublish() {
         try {
           const res = await api('/api/publish', {method: 'POST', body: {note: note.value}});
           state.unpublished.clear();
+          state.draftOnly = false;
           state.release = res.release;
           updateStatus();
           afterPublish(res.release);
@@ -643,6 +663,17 @@ async function openPublish() {
 }
 
 function goTo(doc, path) {
+  if (doc === 'news') {
+    const index = /^articles\.(\d+)/.exec(path)?.[1];
+    const key = index != null ? state.docs.news.articles[Number(index)]?._key : null;
+    location.hash = key ? `#/news/${key}` : '#/news';
+    setTimeout(() => {
+      const field = document.querySelector(`[data-path="${CSS.escape(`news:${path}`)}"]`);
+      field?.scrollIntoView({block: 'center'});
+      field?.querySelector('input, textarea, select, button')?.focus({preventScroll: true});
+    }, 300);
+    return;
+  }
   if (PAGES[doc]) {
     location.hash = `#/page/${doc}`;
     setTimeout(() => {
