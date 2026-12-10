@@ -7,7 +7,18 @@
                                     visual editing, uploads, tracking
      npm run test:e2e -- publish    publish → rebuild → public site checks
      npm run test:e2e -- history    restore, phone layout
+     npm run test:e2e -- news       Create an Article, Generate Draft (local
+                                    stand-in for the Gemini API, no cost),
+                                    reopen, publish by hand
+     npm run test:e2e -- news --ai=openrouter
+                                    the same, Generate Draft through the
+                                    OpenRouter route (local stand-in too)
+   Run the browser groups in this order: editor --fresh, publish, history, news.
+   Run api on its own database (api --fresh), or before news: the browser
+   groups' uploads (News adds a video) fill the 50 MB local media quota that
+   its upload and over-quota tests measure.
    Options: --fresh (new local database: production content + test accounts)
+            --ai=openrouter (news: AI drafts through OpenRouter, not Gemini)
 
    Topology, as in production:
      http://localhost:8787  the CMS Worker (wrangler dev, local D1 + R2)
@@ -22,11 +33,12 @@ import {resolve} from 'node:path';
 import {cmsDir} from './d1.mjs';
 
 const group = process.argv[2];
-const GROUPS = ['api', 'editor', 'publish', 'history'];
+const GROUPS = ['api', 'editor', 'publish', 'history', 'news'];
 if (!GROUPS.includes(group)) {
   console.error(`Usage: npm run test:e2e -- <${GROUPS.join('|')}> [--fresh]`);
   process.exit(1);
 }
+const ai = process.argv.includes('--ai=openrouter') ? 'openrouter' : 'gemini';
 const artifacts = resolve(cmsDir, 'e2e/.artifacts');
 mkdirSync(artifacts, {recursive: true});
 const pointer = resolve(artifacts, 'state-current.txt');
@@ -75,6 +87,15 @@ writeFileSync(resolve(cmsDir, '.dev.vars'), [
   'DEPLOY_HOOK_URL=http://127.0.0.1:4180/build_hooks/e2etest',
   'ALLOW_TEST_DEPLOY_HOOK=true',
   'SITE_URL=http://localhost:4173/',
+  // AI drafts go to the local stand-in (e2e/fake-gemini.mjs), never to
+  // Google or OpenRouter: the address is honoured only with
+  // ALLOW_TEST_AI_BASE and only on this computer, and the keys are
+  // placeholders. With --ai=openrouter the OpenRouter key is set too, which
+  // selects that route.
+  'GEMINI_API_KEY=e2e-fake-gemini-key-not-a-secret',
+  'GEMINI_API_BASE=http://127.0.0.1:4190',
+  ...(ai === 'openrouter' ? ['OPENROUTER_API_KEY=e2e-fake-openrouter-key-not-a-secret', 'OPENROUTER_API_BASE=http://127.0.0.1:4190'] : []),
+  'ALLOW_TEST_AI_BASE=true',
   '',
 ].join('\n'));
 
@@ -112,7 +133,7 @@ for (let i = 0; i < 120; i++) {
   await new Promise(r => setTimeout(r, 1000));
 }
 
-const tests = spawnSync('node', ['--test', '--test-concurrency=1', '--test-timeout=600000', '--test-reporter=spec', `e2e/${group}.e2e.mjs`], {cwd: cmsDir, stdio: 'inherit', shell: process.platform === 'win32'});
+const tests = spawnSync('node', ['--test', '--test-concurrency=1', '--test-timeout=600000', '--test-reporter=spec', `e2e/${group}.e2e.mjs`], {cwd: cmsDir, stdio: 'inherit', shell: process.platform === 'win32', env: {...process.env, E2E_AI: ai}});
 // Exit explicitly: the pipes to the Worker would keep this process alive and
 // leave the Worker running for the next group.
 stop();

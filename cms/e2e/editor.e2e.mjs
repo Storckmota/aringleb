@@ -59,6 +59,9 @@ test('signing out and back in with the passkey', async () => {
   await page.getByRole('button', {name: 'Sign in', exact: true}).click();
   await page.locator('.sidenav').waitFor({timeout: 30000});
   await auth.save(); // the signature counter moved on
+  // The editor opens on "Create an Article"; the pages are one click away.
+  await page.locator('.screen-head h1', {hasText: 'Create an Article'}).waitFor({timeout: 30000});
+  await page.locator('.nav-link', {hasText: 'Home'}).click();
 });
 
 test('edit the Home headline in place; it autosaves', async () => {
